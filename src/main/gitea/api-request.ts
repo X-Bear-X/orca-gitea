@@ -1,6 +1,4 @@
-import { cancelUnreadResponseBody } from '../lib/unread-response-body'
-import { getGiteaAuthConfig, giteaAuthHeadersForBaseUrl } from './auth-config'
-import { mainSessionFetch } from '../network/main-session-fetch'
+import { giteaRequest } from './transport'
 
 const REQUEST_TIMEOUT_MS = 5000
 
@@ -11,18 +9,13 @@ export type GiteaRequestOptions = {
   allowNotFound?: true | 'api'
 }
 
-function apiUrl(
-  baseUrl: string,
-  path: string,
-  searchParams?: GiteaRequestOptions['searchParams']
-): URL {
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}${path}`)
-  if (searchParams) {
-    for (const [key, value] of Object.entries(searchParams)) {
-      url.searchParams.set(key, String(value))
-    }
+function isApiNotFoundBody(text: string): boolean {
+  try {
+    const error: { message?: unknown; url?: unknown } | null = JSON.parse(text)
+    return typeof error?.message === 'string' && typeof error.url === 'string'
+  } catch {
+    return false
   }
-  return url
 }
 
 export async function requestJsonAtBase<T>(
@@ -32,33 +25,27 @@ export async function requestJsonAtBase<T>(
   // Creation needs transport/auth failures distinguished from confirmed absence.
   throwOnFailure = false
 ): Promise<T | null> {
-  const config = getGiteaAuthConfig()
   try {
-    const response = await mainSessionFetch(apiUrl(baseUrl, path, options.searchParams), {
-      headers: {
-        Accept: 'application/json',
-        ...giteaAuthHeadersForBaseUrl(baseUrl, config)
-      },
-      signal: AbortSignal.timeout(options.timeoutMs ?? REQUEST_TIMEOUT_MS)
+    const response = await giteaRequest(baseUrl, path, {
+      searchParams: options.searchParams,
+      timeoutMs: options.timeoutMs ?? REQUEST_TIMEOUT_MS
     })
-    if (!response.ok) {
-      if (response.status === 404 && options.allowNotFound === 'api') {
-        // Older servers return a router 404 for the missing exact-lookup route.
-        if (response.headers.get('content-type')?.includes('application/json')) {
-          const error: { message?: unknown; url?: unknown } | null = await response.json()
-          if (typeof error?.message === 'string' && typeof error.url === 'string') {
-            return null
-          }
-        }
+    if (response.status < 200 || response.status >= 300) {
+      // Older servers return a router 404 for the missing exact-lookup route.
+      if (
+        response.status === 404 &&
+        options.allowNotFound === 'api' &&
+        isApiNotFoundBody(response.text)
+      ) {
+        return null
       }
-      await cancelUnreadResponseBody(response)
       // Why: listing 404s still signal repository or access failures.
       if (throwOnFailure && !(options.allowNotFound === true && response.status === 404)) {
         throw new Error(`Gitea request failed: HTTP ${response.status}`)
       }
       return null
     }
-    const data: T | null = await response.json()
+    const data: T | null = JSON.parse(response.text)
     if (data === null && throwOnFailure) {
       throw new Error('Gitea returned an empty response')
     }

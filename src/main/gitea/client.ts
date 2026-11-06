@@ -15,6 +15,13 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { requestJsonAtBase, type GiteaRequestOptions } from './api-request'
+import { giteaEnvToken } from './transport'
+import {
+  getGiteaCliState,
+  giteaCliAccountLabel,
+  giteaCliAuthFields,
+  type GiteaCliAuthFields
+} from './cli-logins'
 import {
   getGiteaAuthConfig,
   giteaApiBaseUrlForRepo,
@@ -36,11 +43,20 @@ export type GiteaAuthStatus = {
   baseUrl: string | null
   baseUrlFromEnv?: boolean
   tokenConfigured: boolean
-}
+} & GiteaCliAuthFields
 
 type BranchLookupOptions = HostedReviewExecutionOptions & { creationBaseBranch?: string }
 
-function encodedRepoPath(repo: GiteaRepoRef): string {
+export function requestJson<T>(
+  repo: GiteaRepoRef,
+  path: string,
+  options: GiteaRequestOptions = {},
+  throwOnFailure = false
+): Promise<T | null> {
+  return requestJsonAtBase(giteaApiBaseUrlForRepo(repo), path, options, throwOnFailure)
+}
+
+export function encodedRepoPath(repo: GiteaRepoRef): string {
   return `${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`
 }
 
@@ -110,7 +126,26 @@ async function findPullRequestByHead(
   return first === undefined ? null : matchesBranch(first, branch) ? first : undefined
 }
 
-export async function getGiteaAuthStatus(): Promise<GiteaAuthStatus> {
+export async function getGiteaAuthStatus(
+  options: { force?: boolean } = {}
+): Promise<GiteaAuthStatus> {
+  const cli = await getGiteaCliState(options)
+  if (cli.logins.length > 0) {
+    return {
+      configured: true,
+      authenticated: true,
+      account: giteaCliAccountLabel(cli.logins),
+      baseUrl: cli.logins[0].url,
+      tokenConfigured: giteaEnvToken() !== null,
+      ...giteaCliAuthFields(cli)
+    }
+  }
+  return { ...(await getGiteaTokenAuthStatus()), ...giteaCliAuthFields(cli) }
+}
+
+type GiteaTokenAuthStatus = Omit<GiteaAuthStatus, keyof GiteaCliAuthFields>
+
+async function getGiteaTokenAuthStatus(): Promise<GiteaTokenAuthStatus> {
   const config = getGiteaAuthConfig()
   const tokenConfigured = config.token !== null
   const baseUrlFromEnv = config.apiBaseUrlFromEnv === true

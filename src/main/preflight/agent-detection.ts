@@ -316,7 +316,7 @@ async function executePreflightCheck(
     readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
     previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
     previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus()
+    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus({ force })
   ])
 
   const status = {

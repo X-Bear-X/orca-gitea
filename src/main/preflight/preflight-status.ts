@@ -26,5 +26,8 @@ export type PreflightStatus = {
     baseUrl: string | null
     baseUrlFromEnv?: boolean
     tokenConfigured: boolean
+    cliInstalled?: boolean
+    cliAuthenticated?: boolean
+    cli?: 'gt' | 'tea' | null
   }
 }

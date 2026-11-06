@@ -264,34 +264,35 @@ export function createCheckRunDetailsActions(
       patch({ details: checkRunDetails.details, loading: true, error: null })
       try {
         const repoOwnerExecutionHostId = forgeOwnerHostIdForWorkspace(repo, worktree)
-        // GitLab jobs require GitLab trace; GitHub check-runs returns null and blanks the refreshed tab.
-        const details = check.gitlabJobId
-          ? await import('@/runtime/repository-gitlab/gitlab-job-trace-client').then(
-              ({ loadGitLabJobLogDetails }) =>
-                loadGitLabJobLogDetails({
-                  repoPath: repo.path,
-                  repoId: repo.id,
-                  repoOwnerExecutionHostId,
-                  check,
-                  // Why: a fork MR's job lives in the source project, not the repo's own.
-                  projectRef: checkRunDetails.gitlabProjectRef ?? null
-                })
-            )
-          : await get().fetchPRCheckDetails(
-              repo.path,
-              {
-                checkRunId: check.checkRunId,
-                workflowRunId: check.workflowRunId,
-                checkName: check.name,
-                url: check.url,
-                prRepo: checkRunDetails.githubRepository ?? null
-              },
-              {
-                repoId: repo.id,
-                repoOwnerExecutionHostId,
-                ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
-              }
-            )
+        // Forge jobs need their own log reads; GitHub check-runs returns null and blanks the refreshed tab.
+        const details =
+          (check.giteaJobId || check.gitlabJobId
+            ? await import('@/runtime/source-control/forge/forge-job-log-details').then(
+                ({ loadForgeJobLogDetails }) =>
+                  loadForgeJobLogDetails({
+                    repoPath: repo.path,
+                    repoId: repo.id,
+                    repoOwnerExecutionHostId,
+                    check,
+                    gitlabProjectRef: checkRunDetails.gitlabProjectRef
+                  })
+              )
+            : null) ??
+          (await get().fetchPRCheckDetails(
+            repo.path,
+            {
+              checkRunId: check.checkRunId,
+              workflowRunId: check.workflowRunId,
+              checkName: check.name,
+              url: check.url,
+              prRepo: checkRunDetails.githubRepository ?? null
+            },
+            {
+              repoId: repo.id,
+              repoOwnerExecutionHostId,
+              ...(options?.wakeWslDistro ? { wakeWslDistro: true } : {})
+            }
+          ))
         patch({
           details,
           loading: false,

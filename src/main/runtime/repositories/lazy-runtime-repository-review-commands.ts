@@ -16,6 +16,8 @@ export type HostedReviewCommandName =
   | 'getHostedReviewCreationEligibility'
   | 'createHostedReview'
   | 'createStackedHostedReview'
+  | 'getGiteaPullRequestDetails'
+  | 'getGiteaJobLog'
 
 export type GitHubRepositoryQueryCommandName =
   | 'listRepoWorkItems'
@@ -88,6 +90,13 @@ export class LazyRuntimeHostedReviewCommands implements RuntimeHostedReviewSurfa
   createStackedHostedReview: RuntimeHostedReviewSurface['createStackedHostedReview'] = async (
     ...args
   ) => (await this.load()).createStackedHostedReview(...args)
+
+  getGiteaPullRequestDetails: RuntimeHostedReviewSurface['getGiteaPullRequestDetails'] = async (
+    ...args
+  ) => (await this.load()).getGiteaPullRequestDetails(...args)
+
+  getGiteaJobLog: RuntimeHostedReviewSurface['getGiteaJobLog'] = async (...args) =>
+    (await this.load()).getGiteaJobLog(...args)
 }
 
 export class LazyRuntimeGitHubRepositoryQueryCommands implements RuntimeGitHubRepositoryQuerySurface {

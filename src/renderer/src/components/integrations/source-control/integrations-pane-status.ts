@@ -4,7 +4,7 @@ export type GhStatus = 'checking' | 'connected' | 'not-installed' | 'not-authent
 export type GlabStatus = GhStatus
 export type BitbucketStatus = 'checking' | 'connected' | 'not-configured' | 'not-authenticated'
 export type AzureDevOpsStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
-export type GiteaStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
+export type GiteaStatus = GhStatus
 export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea'
 
 export type PreflightIntegrationStatuses = {
@@ -19,7 +19,7 @@ export type PreflightIntegrationStatuses = {
   giteaAccount: string | null
   giteaBaseUrl: string | null
   giteaBaseUrlFromEnv: boolean
-  giteaTokenConfigured: boolean
+  giteaCli: 'gt' | 'tea' | null
 }
 
 type TokenApiPreflightStatus = {
@@ -37,6 +37,9 @@ type GiteaPreflightStatus = {
   baseUrl: string | null
   baseUrlFromEnv?: boolean
   tokenConfigured: boolean
+  cliInstalled?: boolean
+  cliAuthenticated?: boolean
+  cli?: 'gt' | 'tea' | null
 }
 
 export function tokenApiStatusFromPreflight(
@@ -54,14 +57,15 @@ export function tokenApiStatusFromPreflight(
   return 'configured'
 }
 
+/** Mirrors glab: tea logins connect; ORCA_GITEA_TOKEN remains a legacy way to connect. */
 export function giteaStatusFromPreflight(status: GiteaPreflightStatus | undefined): GiteaStatus {
-  if (!status?.configured) {
-    return 'not-configured'
+  if (status?.cliAuthenticated) {
+    return 'connected'
   }
-  if (status.tokenConfigured && !status.authenticated) {
-    return 'not-authenticated'
+  if (status?.tokenConfigured) {
+    return status.authenticated ? 'connected' : 'not-authenticated'
   }
-  return 'configured'
+  return status?.cliInstalled ? 'not-authenticated' : 'not-installed'
 }
 
 function ghStatusFromPreflight(status: PreflightStatus['gh']): GhStatus {
@@ -110,7 +114,7 @@ export function getPreflightIntegrationStatuses(
       giteaAccount: null,
       giteaBaseUrl: null,
       giteaBaseUrlFromEnv: false,
-      giteaTokenConfigured: false
+      giteaCli: null
     }
   }
 
@@ -141,6 +145,6 @@ export function getPreflightIntegrationStatuses(
     giteaAccount: gitea?.account ?? null,
     giteaBaseUrl: gitea?.baseUrl ?? null,
     giteaBaseUrlFromEnv: gitea?.baseUrlFromEnv === true,
-    giteaTokenConfigured: gitea?.tokenConfigured ?? false
+    giteaCli: gitea?.cli ?? null
   }
 }

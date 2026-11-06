@@ -14407,11 +14407,6 @@
                 "cards": {
                   "793a06e899": "Erneut prüfen",
                   "1a9475dace": "Mehr erfahren",
-                  "19fb419c12": "Die Gitea-Zugangsdaten sind konfiguriert, die Authentifizierung ist jedoch fehlgeschlagen. Token, API-Basis-URL und Repository-Berechtigungen prüfen und Orca anschließend neu starten, falls Umgebungsvariablen geändert wurden.",
-                  "0613928cb3": "Der Gitea-Status ist in dieser Laufzeitumgebung noch nicht verfügbar.",
-                  "05863d2599": "Pull Requests und Commit-Status über die Gitea REST API.",
-                  "52f75876be": "Pull Requests und Commit-Status für erkannte Repositorys",
-                  "0b5242f8a2": "{{value0}} · Pull Requests und Commit-Status",
                   "40f678df73": "Die Zugangsdaten für Azure DevOps sind konfiguriert, die Authentifizierung ist jedoch fehlgeschlagen. Token, API-Basis-URL und Repository-Berechtigungen prüfen und Orca anschließend neu starten, falls Umgebungsvariablen geändert wurden.",
                   "7bd345e3f6": "nur, wenn Orca die API-Basis-URL nicht aus dem Git-Remote ableiten kann.",
                   "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",

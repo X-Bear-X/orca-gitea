@@ -25,6 +25,10 @@ export type PreflightStatus = {
     baseUrl: string | null
     baseUrlFromEnv?: boolean
     tokenConfigured: boolean
+    /** tea CLI presence and logins; absent on payloads predating the tea integration. */
+    cliInstalled?: boolean
+    cliAuthenticated?: boolean
+    cli?: 'gt' | 'tea' | null
   }
 }
 

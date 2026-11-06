@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/index'
 import { latestLookupGeneration } from '@/store/slices/hosted-review/refresh/lookup-generation-sequence'
 import { refreshHostedReviewCard } from '@/store/slices/hosted-review/hosted-review-card-refresh'
 import type { ChecksPanelManualRefreshInput } from './manual-refresh-dependencies'
+import { hostedDetailsReviewOr } from '../gitea-review-client'
 
 /** Reviews and links name the provider first; an unlinked branch falls back to the remote's provider, not GitHub. */
 export function checksPanelManualRefreshProvider(
@@ -104,7 +105,7 @@ export async function refreshChecksPanelHostedReview(
   if (!isCurrentRequest()) {
     return 'superseded'
   }
-  if (provider !== 'gitlab') {
+  if (provider !== 'gitlab' && provider !== 'gitea') {
     return 'review'
   }
   // The published card is the panel's selection. A newer lookup (a title save, say) can publish a
@@ -114,12 +115,8 @@ export async function refreshChecksPanelHostedReview(
     ? useAppStore.getState().hostedReviewCache[model.hostedReviewCacheKey]
     : undefined
   const refreshedGitLabReview = published
-    ? published.data?.provider === 'gitlab'
-      ? published.data
-      : null
-    : refreshedReview?.provider === 'gitlab'
-      ? refreshedReview
-      : activeGitLabReview
+    ? hostedDetailsReviewOr(published.data, null)
+    : hostedDetailsReviewOr(refreshedReview, activeGitLabReview)
   if (refreshedGitLabReview) {
     await fetchGitLabDetails({
       mrNumberOverride: refreshedGitLabReview.number,

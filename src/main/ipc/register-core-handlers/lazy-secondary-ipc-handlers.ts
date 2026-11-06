@@ -11,6 +11,8 @@ export const HOSTED_REVIEW_IPC_CHANNELS = [
   'hostedReview:createStacked'
 ] as const
 
+export const GITEA_IPC_CHANNELS = ['gitea:prDetails', 'gitea:jobLog'] as const
+
 export const WORKSPACE_SPACE_IPC_CHANNELS = [
   'workspaceSpace:analyze',
   'workspaceSpace:getCachedAnalysis',
@@ -60,6 +62,10 @@ export function registerLazySecondaryIpcHandlers(
   registerLazyIpcHandleGroup(HOSTED_REVIEW_IPC_CHANNELS, async (ipc) => {
     const { registerHostedReviewHandlers } = await import('../source-control/hosted-review')
     registerHostedReviewHandlers(store, stats, ipc)
+  })
+  registerLazyIpcHandleGroup(GITEA_IPC_CHANNELS, async (ipc) => {
+    const { registerGiteaHandlers } = await import('../source-control/gitea')
+    registerGiteaHandlers(store, ipc)
   })
   registerLazyIpcHandleGroup(WORKSPACE_SPACE_IPC_CHANNELS, async (ipc) => {
     const { registerWorkspaceSpaceHandlers } = await import('../workspace-space/workspace-space')

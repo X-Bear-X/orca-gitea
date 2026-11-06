@@ -27,6 +27,7 @@ export type PRCheckDetail = {
   gitlabJobId?: number
   gitlabJobProjectRef?: GitLabProjectRef
   gitlabAllowedFailure?: boolean
+  giteaJobId?: number
 }
 
 export type PRCheckAnnotation = {

@@ -1,5 +1,6 @@
 import type { RuntimeJiraCommands } from '../integrations/jira/runtime-jira-commands'
 import type { RuntimeEmulatorCommands } from '../emulator/runtime-emulator-commands'
+import type { RuntimeQunliCommands } from '../integrations/qunli/runtime-qunli-commands'
 
 type PublicMethods<T> = Pick<T, keyof T>
 
@@ -29,6 +30,18 @@ export const JIRA_ASYNC_COMMAND_NAMES = [
   'jiraListTransitions',
   'jiraGetProjectStatusOrder'
 ] as const satisfies readonly Exclude<keyof RuntimeJiraCommands, 'jiraCancelGenerateIssueSummary'>[]
+
+export const QUNLI_COMMAND_NAMES = [
+  'qunliConnect',
+  'qunliDisconnect',
+  'qunliStatus',
+  'qunliTestConnection',
+  'qunliMetadata',
+  'qunliListTasks',
+  'qunliGetTask',
+  'qunliTaskComments',
+  'qunliUpdateTaskStatus'
+] as const satisfies readonly (keyof RuntimeQunliCommands)[]
 
 export const EMULATOR_COMMAND_NAMES = [
   'emulatorTap',

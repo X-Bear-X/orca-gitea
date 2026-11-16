@@ -85,9 +85,14 @@ export const WorktreeCardMetaBadges = React.forwardRef<
   const reviewItems = referenceItems?.filter((item) => item.type !== 'issue') ?? []
   const linearItems = referenceItems?.filter((item) => item.provider === 'linear') ?? []
   const jiraItems = referenceItems?.filter((item) => item.provider === 'jira') ?? []
+  const qunliItems = referenceItems?.filter((item) => item.provider === 'qunli') ?? []
   const issueItems =
     referenceItems?.filter(
-      (item) => item.type === 'issue' && item.provider !== 'linear' && item.provider !== 'jira'
+      (item) =>
+        item.type === 'issue' &&
+        item.provider !== 'linear' &&
+        item.provider !== 'jira' &&
+        item.provider !== 'qunli'
     ) ?? []
 
   // Why: the lone Linear icon opens its details hover, so keyboard focus must reach it too.
@@ -199,6 +204,9 @@ export const WorktreeCardMetaBadges = React.forwardRef<
           </MetaIconBadge>
         )
       )}
+      {qunliItems.length ? (
+        <WorktreeReferenceStack items={qunliItems} details={referenceDetails} />
+      ) : null}
       {jiraItems.length ? (
         wrapTaskStack ? (
           wrapTaskStack(

@@ -33,6 +33,9 @@ export function useTaskSourceProviderReadiness(
   const jiraStatus = useAppStoreKey('jiraStatus')
   const jiraStatusChecked = useAppStoreKey('jiraStatusChecked')
   const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
+  const qunliStatus = useAppStoreKey('qunliStatus')
+  const qunliStatusChecked = useAppStoreKey('qunliStatusChecked')
+  const qunliStatusContextKey = useAppStoreKey('qunliStatusContextKey')
   const linearConnected = useLinearProviderConnected()
   const linearStatusChecked = useAppStoreKey('linearStatusChecked')
   const linearStatusContextKey = useAppStoreKey('linearStatusContextKey')
@@ -67,6 +70,8 @@ export function useTaskSourceProviderReadiness(
     preflightStatus.glab.authenticated === true
   const jiraChecking = jiraStatusContextKey !== providerRuntimeContextKey || !jiraStatusChecked
   const jiraConnected = !jiraChecking && jiraStatus.connected === true
+  const qunliChecking = qunliStatusContextKey !== providerRuntimeContextKey || !qunliStatusChecked
+  const qunliConnected = !qunliChecking && qunliStatus.connected === true
   const linearChecking =
     linearStatusContextKey !== providerRuntimeContextKey || !linearStatusChecked
   // Normalization returns a new array, so memoize by provider contents.
@@ -99,6 +104,11 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
+      },
+      qunli: {
+        connected: qunliConnected,
+        checking: qunliChecking,
+        visible: visible.has('qunli')
       }
     }
   }, [
@@ -112,6 +122,8 @@ export function useTaskSourceProviderReadiness(
     linearSkillLoading,
     linearSkillSettled,
     linearSkillUnverifiable,
+    qunliChecking,
+    qunliConnected,
     reviewChecking,
     reviewUnavailable,
     visibleProvidersKey

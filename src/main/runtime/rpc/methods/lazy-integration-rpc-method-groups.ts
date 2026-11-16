@@ -66,6 +66,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     { streamingNames: ['jira.attachmentImage', 'jira.getIssueStream', 'jira.issueCommentsStream'] }
   ),
   prefixRpcMethodGroup(
+    ['qunli.'],
+    async () => (await import('./integrations/qunli/qunli')).QUNLI_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS
   ),

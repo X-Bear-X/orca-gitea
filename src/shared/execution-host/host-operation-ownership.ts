@@ -40,6 +40,7 @@ export const HOST_OPERATION_OWNERSHIP = {
   host: 'host',
   hostedReview: 'credential',
   jira: 'scope-picked',
+  qunli: 'scope-picked',
   layout: 'host',
   linear: 'scope-picked',
   linkPreview: 'host',

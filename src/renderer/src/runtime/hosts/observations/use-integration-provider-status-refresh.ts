@@ -19,6 +19,9 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
   const jiraStatusContextKey = useAppStore((s) => s.jiraStatusContextKey)
   const checkLinearConnection = appStoreActions.checkLinearConnection
   const checkJiraConnection = appStoreActions.checkJiraConnection
+  const qunliStatusChecked = useAppStore((s) => s.qunliStatusChecked)
+  const qunliStatusContextKey = useAppStore((s) => s.qunliStatusContextKey)
+  const checkQunliConnection = appStoreActions.checkQunliConnection
   const refreshPreflightStatus = appStoreActions.refreshPreflightStatus
   const expectedPreflightContextKey = useAppStore((s) =>
     localPreflightContextKey(getLocalPreflightContext(s))
@@ -27,6 +30,7 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
   const preflightStatusCurrent = preflightStatusContextKey === expectedPreflightContextKey
   const linearStatusCurrent = linearStatusContextKey === providerRuntimeContextKey
   const jiraStatusCurrent = jiraStatusContextKey === providerRuntimeContextKey
+  const qunliStatusCurrent = qunliStatusContextKey === providerRuntimeContextKey
   const pickedIdentity = hostScope?.available
     ? getEnvironmentRuntimeIdentityKey(
         hostScope.target.kind === 'environment' ? hostScope.target.environmentId : null
@@ -55,6 +59,9 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
     if (!skipTaskTrackers && (!jiraStatusCurrent || !jiraStatusChecked)) {
       void checkJiraConnection()
     }
+    if (!qunliStatusCurrent || !qunliStatusChecked) {
+      void checkQunliConnection()
+    }
     if (!preflightStatusCurrent || !preflightStatusChecked) {
       void refreshPreflightStatus()
     }
@@ -62,6 +69,7 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
     skipTaskTrackers,
     checkJiraConnection,
     checkLinearConnection,
+    checkQunliConnection,
     jiraStatusChecked,
     jiraStatusCurrent,
     jiraStatusContextKey,
@@ -73,6 +81,9 @@ export function useIntegrationProviderStatusRefresh(hostScope?: SettingsHostScop
     preflightStatusContextKey,
     preflightStatusCurrent,
     providerRuntimeContextKey,
+    qunliStatusChecked,
+    qunliStatusCurrent,
+    qunliStatusContextKey,
     refreshPreflightStatus
   ])
 }

@@ -2,6 +2,7 @@ import React from 'react'
 import { CircleDot } from 'lucide-react'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 import { JiraIcon } from '@/components/icons/JiraIcon'
+import { QunliIcon } from '@/components/icons/QunliIcon'
 import { getWorkspaceAttachmentKey } from '../../../../../../shared/workspace-attachments/workspace-attachment-normalization'
 import { getProviderChecksOutcome } from '../../../../../../shared/source-control/checks/provider-check-summary'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
@@ -35,6 +36,11 @@ function singleReferenceLabel(item: WorkspaceAttachment, t: Translate = translat
       value0: item.identifier ?? item.jiraIdentifier
     })
   }
+  if (item.provider === 'qunli') {
+    return t('taskProviders.qunli.linkedCard', 'Linked Qunli {{value0}}', {
+      value0: item.identifier ?? item.qunliIdentifier
+    })
+  }
   return item.type === 'issue'
     ? t('auto.components.sidebar.WorktreeCardMeta.3f2649eeb8', 'Linked issue #{{value0}}', {
         value0: item.number
@@ -61,6 +67,9 @@ function ReferenceGlyph({
   }
   if (item.provider === 'jira') {
     return <JiraIcon className="text-muted-foreground" />
+  }
+  if (item.provider === 'qunli') {
+    return <QunliIcon className="text-muted-foreground" />
   }
   return <CircleDot className="text-muted-foreground" />
 }

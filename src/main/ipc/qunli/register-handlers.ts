@@ -24,7 +24,7 @@ export function registerQunliHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   })
 
   ipc.handle('qunli:disconnect', async () => {
-    disconnect()
+    await disconnect()
     _resetPreflightCache()
   })
 

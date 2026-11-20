@@ -13,8 +13,8 @@ export class RuntimeQunliCommands {
     return connect(apiKey)
   }
 
-  qunliDisconnect(): { ok: true } {
-    disconnect()
+  async qunliDisconnect(): Promise<{ ok: true }> {
+    await disconnect()
     return { ok: true }
   }
 

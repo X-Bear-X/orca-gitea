@@ -22,7 +22,7 @@ let metadataCache: { accountId: string; loadedAt: number; value: QunliAccountMet
 type QunliSession = { apiKey: string; viewer: QunliViewer }
 
 async function requireSession(): Promise<QunliSession> {
-  const apiKey = getQunliApiKey()
+  const apiKey = await getQunliApiKey()
   const viewer = apiKey ? await getQunliViewer() : null
   if (!apiKey || !viewer) {
     throw new Error('Not connected to Qunli.')

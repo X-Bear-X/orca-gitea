@@ -46,12 +46,12 @@ export async function resolveQunliViewer(apiKey: string): Promise<QunliViewer> {
   }
 }
 
-export function getQunliApiKey(): string | null {
+export async function getQunliApiKey(): Promise<string | null> {
   return readQunliApiKey()
 }
 
 export async function getQunliViewer(): Promise<QunliViewer | null> {
-  const apiKey = readQunliApiKey()
+  const apiKey = await readQunliApiKey()
   if (!apiKey) {
     cachedViewer = null
     return null
@@ -68,7 +68,7 @@ export async function getQunliViewer(): Promise<QunliViewer | null> {
 export async function getStatus(): Promise<QunliConnectionStatus> {
   let connected: boolean
   try {
-    connected = hasQunliApiKey()
+    connected = await hasQunliApiKey()
   } catch (error) {
     return {
       connected: false,
@@ -91,7 +91,7 @@ export async function getStatus(): Promise<QunliConnectionStatus> {
     connected: true,
     viewer,
     ...(lastCredentialError ? { credentialError: lastCredentialError } : {}),
-    credentialProtection: getQunliApiKeyProtection()
+    credentialProtection: await getQunliApiKeyProtection()
   }
 }
 
@@ -102,7 +102,7 @@ export async function connect(apiKey: string): Promise<QunliConnectResult> {
   }
   try {
     const viewer = await resolveQunliViewer(trimmed)
-    saveQunliApiKey(trimmed)
+    await saveQunliApiKey(trimmed)
     cachedViewer = { apiKey: trimmed, viewer }
     lastCredentialError = undefined
     return { ok: true, viewer }
@@ -113,14 +113,14 @@ export async function connect(apiKey: string): Promise<QunliConnectResult> {
   }
 }
 
-export function disconnect(): void {
-  clearQunliApiKey()
+export async function disconnect(): Promise<void> {
+  await clearQunliApiKey()
   cachedViewer = null
   lastCredentialError = undefined
 }
 
 export async function testConnection(): Promise<QunliConnectResult> {
-  const apiKey = readQunliApiKey()
+  const apiKey = await readQunliApiKey()
   if (!apiKey) {
     return taskProviderFailure('qunli.notConnected', 'Not connected to Qunli.')
   }

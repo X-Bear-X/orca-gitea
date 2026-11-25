@@ -1,4 +1,7 @@
-import type { GiteaJobLogResult, GiteaPullRequestDetails } from '../../../shared/gitea-review-details'
+import type {
+  GiteaJobLogResult,
+  GiteaPullRequestDetails
+} from '../../../shared/gitea-review-details'
 
 export type GiteaRepoSelectorArgs = {
   repoPath: string

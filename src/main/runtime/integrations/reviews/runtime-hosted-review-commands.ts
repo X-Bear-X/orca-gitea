@@ -75,24 +75,23 @@ export class RuntimeHostedReviewCommands {
   }
 
   /** Gitea checks-panel reads run on the repo's owner host, so remote-runtime workspaces see them too. */
+  private async giteaReadTarget(repoSelector: string) {
+    const repo = await this.deps.resolveRepo(repoSelector)
+    const connectionId = hostedReviewSshConnectionId(getStoredRepoExecutionHostId(repo))
+    return { path: repo.path, connectionId, options: this.deps.getExecutionOptions(repo) ?? {} }
+  }
+
   async getGiteaPullRequestDetails(
     repoSelector: string,
     prNumber: number
   ): Promise<GiteaPullRequestDetails> {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    const connectionId = hostedReviewSshConnectionId(getStoredRepoExecutionHostId(repo))
-    return getGiteaPullRequestDetails(
-      repo.path,
-      prNumber,
-      connectionId,
-      this.deps.getExecutionOptions(repo) ?? {}
-    )
+    const t = await this.giteaReadTarget(repoSelector)
+    return getGiteaPullRequestDetails(t.path, prNumber, t.connectionId, t.options)
   }
 
   async getGiteaJobLog(repoSelector: string, jobId: number): Promise<GiteaJobLogResult> {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    const connectionId = hostedReviewSshConnectionId(getStoredRepoExecutionHostId(repo))
-    return getGiteaJobLog(repo.path, jobId, connectionId, this.deps.getExecutionOptions(repo) ?? {})
+    const t = await this.giteaReadTarget(repoSelector)
+    return getGiteaJobLog(t.path, jobId, t.connectionId, t.options)
   }
 
   async getRepoUpstream(repoSelector: string): Promise<GitHubOwnerRepo | null> {

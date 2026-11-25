@@ -18,6 +18,7 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 
 const GT_INSTALL_URL = 'https://gitea.com/gitea/cli#installation'
 const GT_LOGIN_DOCS_URL = 'https://gitea.com/gitea/cli#log-in-to-gitea-from-gt'
+const GITEA_DEFAULT_CLI = 'gt'
 
 export function GiteaIntegrationCard({
   hostScope,
@@ -54,9 +55,7 @@ export function GiteaIntegrationCard({
               'auto.components.settings.cli.source.control.integration.cards.giteaViaPrefix',
               'Pull requests, Actions jobs, and comments via the'
             )}{' '}
-            <span className="font-mono text-[11px]">
-              {statuses.giteaCli === 'tea' ? 'tea' : 'gt'}
-            </span>{' '}
+            <span className="font-mono text-[11px]">{statuses.giteaCli ?? GITEA_DEFAULT_CLI}</span>{' '}
             {t('auto.components.settings.cli.source.control.integration.cards.a47f71e357', 'CLI.')}
             {connected && statuses.giteaAccount ? (
               <span className="block">{statuses.giteaAccount}</span>

@@ -1,3 +1,4 @@
+import { withConfiguredProxyEnv } from '../../../network/configured-proxy-child-env'
 import { extractExecError, parseRetryAfterMs } from '../process-capture/exec-error'
 import { resolveCommand } from '../host-routing/wsl-command-resolution'
 import { resolveDefaultWslCliFallback } from './default-wsl-cli-fallback'
@@ -30,6 +31,7 @@ export async function giteaCliExecFileAsync(
   args: string[],
   options: GiteaCliExecOptions = {}
 ): Promise<{ stdout: string; stderr: string }> {
+  const env = withConfiguredProxyEnv(options.env)
   let resolved = resolveCommand(command, args, options.cwd, options.wslDistro)
   const timeoutMs = options.timeout ?? DEFAULT_GITEA_CLI_EXEC_TIMEOUT_MS
   let lastError: unknown
@@ -44,7 +46,7 @@ export async function giteaCliExecFileAsync(
           encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
           maxBuffer: options.maxBuffer,
           timeout: timeoutMs,
-          env: options.env,
+          env,
           signal: options.signal,
           onDeadlineKill: () => logHostedCliDeadlineKill(command, resolved.binary, args, timeoutMs)
         },

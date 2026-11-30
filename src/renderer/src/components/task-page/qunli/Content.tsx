@@ -5,7 +5,11 @@ import { QunliConnectDialog } from '@/components/qunli-connect-dialog'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTranslate } from '@/i18n/use-translate'
-import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
+import {
+  getProviderRuntimeContextKey,
+  useProviderRuntimeSessionGeneration
+} from '@/runtime/hosts/observations/provider-runtime-context'
+import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store'
 import type { QunliTask } from '../../../../../shared/qunli/qunli-types'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
@@ -37,7 +41,11 @@ export function TaskPageQunliContent({
   const [selectedRef, setSelectedRef] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState(readViewMode)
   const checkQunliConnection = useAppStore((s) => s.checkQunliConnection)
-  const statusCurrent = qunliStatusContextKey === getProviderRuntimeContextKey(settings)
+  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
+  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+    getProviderRuntimeContextKey(settings)
+  )
+  const statusCurrent = qunliStatusContextKey === providerRuntimeContextKey
   const ready = qunliStatusChecked && statusCurrent
   useEffect(() => {
     if (!ready) {

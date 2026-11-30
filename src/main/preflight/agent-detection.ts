@@ -9,7 +9,7 @@ import {
 } from '../startup/shell-environment/hydrate-shell-path'
 import { getAzureDevOpsAuthStatus } from '../azure-devops/client'
 import { getBitbucketAuthStatus } from '../bitbucket/client'
-import { getGiteaAuthStatus } from '../gitea/client'
+import { getGiteaAuthStatus, type GiteaAuthStatus } from '../gitea/client'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
 import {
@@ -64,17 +64,7 @@ export type PreflightStatus = {
     baseUrl: string | null
     tokenConfigured: boolean
   }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    baseUrlFromEnv?: boolean
-    tokenConfigured: boolean
-    cliInstalled?: boolean
-    cliAuthenticated?: boolean
-    cli?: 'gt' | 'tea' | null
-  }
+  gitea?: GiteaAuthStatus
 }
 
 export { detectRemoteWindowsTerminalCapabilities }
@@ -331,7 +321,7 @@ async function executePreflightCheck(
     readProviderCliStatus('glab', isGlabAuthenticated, context, previousLocalStatus?.glab),
     previousLocalStatus ? previousLocalStatus.bitbucket : getBitbucketAuthStatus(),
     previousLocalStatus ? previousLocalStatus.azureDevOps : getAzureDevOpsAuthStatus(),
-    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus({ force })
+    previousLocalStatus ? previousLocalStatus.gitea : getGiteaAuthStatus()
   ])
 
   const status = {

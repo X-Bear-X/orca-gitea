@@ -177,7 +177,12 @@ describe('Gitea pull request creation', () => {
     ) as never
   }
 
-  const changeInput = { provider: 'gitea', base: 'main', head: 'feature', title: 'A change' } as const
+  const changeInput = {
+    provider: 'gitea',
+    base: 'main',
+    head: 'feature',
+    title: 'A change'
+  } as const
 
   it('reports the existing review when a successful create response is unreadable', async () => {
     stubCreateResponse(

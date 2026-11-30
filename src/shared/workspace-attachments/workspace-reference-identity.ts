@@ -272,11 +272,8 @@ export function getWorkspaceReferenceIdentity(item: WorkspaceAttachment): string
 export function parseWorkspaceReferenceQuery(input: string): WorkspaceReferenceQuery {
   const value = input.trim()
   const linear = parseLinearIssueInput(value)
-  if (
-    JIRA_ISSUE_KEY_PATTERN.test(value) ||
-    QUNLI_TASK_REF_PATTERN.test(value) ||
-    (linear && !value.includes('://'))
-  ) {
+  const isIssueKey = JIRA_ISSUE_KEY_PATTERN.test(value) || QUNLI_TASK_REF_PATTERN.test(value)
+  if (isIssueKey || (linear && !value.includes('://'))) {
     return { kind: 'issue-key', identifier: value.toUpperCase() }
   }
   try {

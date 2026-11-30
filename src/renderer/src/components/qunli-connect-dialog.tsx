@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { useTranslate } from '@/i18n/use-translate'
+import { runWithFinally } from '@/lib/run-with-finally'
 
 type QunliConnectDialogProps = {
   open: boolean
@@ -56,27 +57,32 @@ export function QunliConnectDialog({
     }
     setConnecting(true)
     setError(null)
-    try {
-      const result = await connectQunli(apiKey.trim())
-      if (!mountedRef.current) {
-        return
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await connectQunli(apiKey.trim())
+          if (!mountedRef.current) {
+            return
+          }
+          if (result.ok) {
+            setApiKey('')
+            onOpenChange(false)
+            onConnected?.()
+          } else {
+            setError(taskProviderErrorMessage(result))
+          }
+        } catch (caught) {
+          if (mountedRef.current) {
+            setError(caught instanceof Error ? caught.message : String(caught))
+          }
+        }
+      },
+      () => {
+        if (mountedRef.current) {
+          setConnecting(false)
+        }
       }
-      if (result.ok) {
-        setApiKey('')
-        onOpenChange(false)
-        onConnected?.()
-      } else {
-        setError(taskProviderErrorMessage(result))
-      }
-    } catch (caught) {
-      if (mountedRef.current) {
-        setError(caught instanceof Error ? caught.message : String(caught))
-      }
-    } finally {
-      if (mountedRef.current) {
-        setConnecting(false)
-      }
-    }
+    )
   }
 
   return (

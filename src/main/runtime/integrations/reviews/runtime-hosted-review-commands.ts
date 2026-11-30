@@ -44,10 +44,6 @@ import type { HostedReviewExecutionOptions } from '../../../source-control/hoste
 import { createStackedHostedReview } from '../../../source-control/stacked-hosted-review-creation'
 import { guardWslUncPathAccess } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { getGiteaJobLog, getGiteaPullRequestDetails } from '../../../gitea/pull-request-details'
-import type {
-  GiteaJobLogResult,
-  GiteaPullRequestDetails
-} from '../../../../shared/gitea-review-details'
 
 type HostedReviewTargetArgs = { repoSelector: string; worktreeSelector?: string }
 
@@ -81,15 +77,12 @@ export class RuntimeHostedReviewCommands {
     return { path: repo.path, connectionId, options: this.deps.getExecutionOptions(repo) ?? {} }
   }
 
-  async getGiteaPullRequestDetails(
-    repoSelector: string,
-    prNumber: number
-  ): Promise<GiteaPullRequestDetails> {
+  async getGiteaPullRequestDetails(repoSelector: string, prNumber: number) {
     const t = await this.giteaReadTarget(repoSelector)
     return getGiteaPullRequestDetails(t.path, prNumber, t.connectionId, t.options)
   }
 
-  async getGiteaJobLog(repoSelector: string, jobId: number): Promise<GiteaJobLogResult> {
+  async getGiteaJobLog(repoSelector: string, jobId: number) {
     const t = await this.giteaReadTarget(repoSelector)
     return getGiteaJobLog(t.path, jobId, t.connectionId, t.options)
   }

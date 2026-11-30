@@ -9,7 +9,7 @@ import {
 } from '../startup/shell-environment/hydrate-shell-path'
 import { getAzureDevOpsAuthStatus } from '../azure-devops/client'
 import { getBitbucketAuthStatus } from '../bitbucket/client'
-import { getGiteaAuthStatus } from '../gitea/client'
+import { getGiteaAuthStatus, type GiteaAuthStatus } from '../gitea/client'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import { mergePersistedWindowsPathAsync } from '../pty/environment/windows-environment-path'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
@@ -64,16 +64,7 @@ export type PreflightStatus = {
     baseUrl: string | null
     tokenConfigured: boolean
   }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-    cliInstalled?: boolean
-    cliAuthenticated?: boolean
-    cli?: 'gt' | 'tea' | null
-  }
+  gitea?: GiteaAuthStatus
 }
 
 export { detectRemoteWindowsTerminalCapabilities }

@@ -504,6 +504,7 @@
 1 src/main/git/command-runner/host-routing/wsl-windows-checkout-git-probe.ts
 1 src/main/git/command-runner/hosted-cli/default-wsl-cli-fallback.ts
 1 src/main/git/command-runner/hosted-cli/gh-exec-file.ts
+1 src/main/git/command-runner/hosted-cli/gitea-cli-exec-file.ts # mirrors glab-exec-file.ts
 1 src/main/git/command-runner/hosted-cli/glab-exec-file.ts
 3 src/main/git/command-runner/process-capture/command-exec-file.ts
 2 src/main/git/command-runner/process-capture/windows-abandoned-root-retirement.ts # one-shot: both Windows helpers reach the addon file read once on first load (cached); the per-PID check then opens one process (microseconds) and the async snapshot runs only after the pid is proven reused

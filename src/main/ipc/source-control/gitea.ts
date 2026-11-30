@@ -30,16 +30,13 @@ export function registerGiteaHandlers(store: Store, ipc: IpcHandleRegistrar = ip
     }
   )
 
-  ipc.handle(
-    'gitea:jobLog',
-    async (_event, args: GitLabRepoSelectorArgs & { jobId: number }) => {
-      const repo = assertRegisteredRepo(args, store)
-      return getGiteaJobLog(
-        repo.path,
-        positiveInteger(args.jobId, 'job id'),
-        repoConnectionId(repo),
-        ...hostedReviewOptionArgs(store, repo)
-      )
-    }
-  )
+  ipc.handle('gitea:jobLog', async (_event, args: GitLabRepoSelectorArgs & { jobId: number }) => {
+    const repo = assertRegisteredRepo(args, store)
+    return getGiteaJobLog(
+      repo.path,
+      positiveInteger(args.jobId, 'job id'),
+      repoConnectionId(repo),
+      ...hostedReviewOptionArgs(store, repo)
+    )
+  })
 }

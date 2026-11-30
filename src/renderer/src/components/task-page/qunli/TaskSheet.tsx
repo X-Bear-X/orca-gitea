@@ -19,6 +19,7 @@ import { getQunliPriorityTone } from './qunli-list-model'
 import { QunliTaskStatusControl } from './qunli-task-status-control'
 import { QunliTaskSheetBody } from './TaskSheetBody'
 import { useQunliTaskDetail } from './use-qunli-task-detail'
+import { runWithFinally } from '@/lib/run-with-finally'
 
 export function TaskPageQunliTaskSheet({
   task,
@@ -44,23 +45,26 @@ export function TaskPageQunliTaskSheet({
       return
     }
     setSavingStatus(true)
-    try {
-      const result = await qunliUpdateTaskStatus(
-        defaultScopeSource(settings),
-        displayed.ref,
-        statusId
-      )
-      if (result.ok) {
-        detailState.setDetail(result.value)
-        onTaskChanged(result.value)
-      } else {
-        toast.error(taskProviderErrorMessage(result))
-      }
-    } catch (caught) {
-      toast.error(caught instanceof Error ? caught.message : String(caught))
-    } finally {
-      setSavingStatus(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await qunliUpdateTaskStatus(
+            defaultScopeSource(settings),
+            displayed.ref,
+            statusId
+          )
+          if (result.ok) {
+            detailState.setDetail(result.value)
+            onTaskChanged(result.value)
+          } else {
+            toast.error(taskProviderErrorMessage(result))
+          }
+        } catch (caught) {
+          toast.error(caught instanceof Error ? caught.message : String(caught))
+        }
+      },
+      () => setSavingStatus(false)
+    )
   }
 
   const actions = displayed

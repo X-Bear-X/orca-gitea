@@ -6,7 +6,11 @@ import { QunliIcon } from '@/components/icons/QunliIcon'
 import { QunliConnectDialog } from '@/components/qunli-connect-dialog'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
+import {
+  getProviderRuntimeContextKey,
+  useProviderRuntimeSessionGeneration
+} from '@/runtime/hosts/observations/provider-runtime-context'
+import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
 import {
   IntegrationCardDetails,
@@ -33,7 +37,11 @@ export function QunliIntegrationCard(): React.JSX.Element {
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<VerificationResult | null>(null)
 
-  const contextMatches = qunliStatusContextKey === getProviderRuntimeContextKey(settings)
+  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
+  const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
+    getProviderRuntimeContextKey(settings)
+  )
+  const contextMatches = qunliStatusContextKey === providerRuntimeContextKey
   const checking = !contextMatches || !qunliStatusChecked
   const connected = contextMatches && qunliStatus.connected
   const viewer = qunliStatus.viewer

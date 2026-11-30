@@ -1,3 +1,5 @@
+import type { GiteaAuthStatus } from '../gitea/client'
+
 export type ProviderCliStatus = {
   installed: boolean
   authenticated: boolean
@@ -19,15 +21,5 @@ export type PreflightStatus = {
     baseUrl: string | null
     tokenConfigured: boolean
   }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    baseUrlFromEnv?: boolean
-    tokenConfigured: boolean
-    cliInstalled?: boolean
-    cliAuthenticated?: boolean
-    cli?: 'gt' | 'tea' | null
-  }
+  gitea?: GiteaAuthStatus
 }

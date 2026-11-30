@@ -210,7 +210,8 @@ describe('Gitea transport', () => {
 
     await expect(giteaRequest('https://git.example.com/api/v1', '/user')).resolves.toEqual({
       status: 200,
-      text: '{"login":"ana"}'
+      text: '{"login":"ana"}',
+      contentType: 'application/json;charset=utf-8'
     })
     const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit]
     expect(String(url)).toBe('https://git.example.com/api/v1/user')

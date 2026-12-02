@@ -92,7 +92,7 @@ export function TaskPageQunliTaskSheet({
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-[min(92vw,780px)] p-0 sm:max-w-[780px]"
+        className="w-[min(92vw,780px)] sm:max-w-[780px]"
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <VisuallyHidden.Root asChild>
@@ -122,7 +122,7 @@ export function TaskPageQunliTaskSheet({
                 </div>
                 <Button
                   onClick={() => onStartWorkspace(displayed)}
-                  className="hidden shrink-0 gap-2 sm:inline-flex"
+                  className="hidden shrink-0 sm:inline-flex"
                   size="sm"
                 >
                   {t('taskProviders.qunli.startWorkspace', 'Start workspace')}

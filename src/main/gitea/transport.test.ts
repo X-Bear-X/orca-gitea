@@ -205,6 +205,7 @@ describe('Gitea transport', () => {
   it('falls back to ORCA_GITEA_TOKEN over HTTP when no CLI covers the host', async () => {
     primeCli({ gt: [], tea: null })
     process.env.ORCA_GITEA_TOKEN = 'legacy-token'
+    process.env.ORCA_GITEA_API_BASE_URL = 'https://git.example.com'
     const fetchMock = vi.fn(async () => Response.json({ login: 'ana' }))
     vi.stubGlobal('fetch', fetchMock)
 

@@ -43,8 +43,11 @@ function stubGitea(routes: Record<string, unknown>): ReturnType<typeof vi.fn> {
 
 describe('Gitea pull request details', () => {
   beforeEach(() => {
-    process.env = { ...OLD_ENV, ORCA_GITEA_TOKEN: 'gitea-token' }
-    delete process.env.ORCA_GITEA_API_BASE_URL
+    process.env = {
+      ...OLD_ENV,
+      ORCA_GITEA_TOKEN: 'gitea-token',
+      ORCA_GITEA_API_BASE_URL: 'https://git.example.com'
+    }
     gitExecFileAsyncMock.mockReset()
     gitExecFileAsyncMock.mockResolvedValue({
       stdout: 'https://git.example.com/team/repo.git\n',

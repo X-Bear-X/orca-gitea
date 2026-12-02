@@ -195,18 +195,18 @@ describe('Gitea transport', () => {
         Promise.reject(Object.assign(new Error('Command failed'), { killed: true, stderr: '' }))
     })
 
-    const error = await giteaRequest('https://git.example.com/api/v1', '/user').catch(
-      (caught: unknown) => caught
-    )
-    expect(error).toBeInstanceOf(GiteaTransportError)
-    expect((error as GiteaTransportError).timedOut).toBe(true)
+    const request = giteaRequest('https://git.example.com/api/v1', '/user')
+    await expect(request).rejects.toBeInstanceOf(GiteaTransportError)
+    await expect(request).rejects.toMatchObject({ timedOut: true })
   })
 
   it('falls back to ORCA_GITEA_TOKEN over HTTP when no CLI covers the host', async () => {
     primeCli({ gt: [], tea: null })
     process.env.ORCA_GITEA_TOKEN = 'legacy-token'
     process.env.ORCA_GITEA_API_BASE_URL = 'https://git.example.com'
-    const fetchMock = vi.fn(async () => Response.json({ login: 'ana' }))
+    const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) =>
+      Response.json({ login: 'ana' })
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(giteaRequest('https://git.example.com/api/v1', '/user')).resolves.toEqual({
@@ -214,8 +214,8 @@ describe('Gitea transport', () => {
       text: '{"login":"ana"}',
       contentType: 'application/json;charset=utf-8'
     })
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit]
+    const [url, init] = fetchMock.mock.calls[0]
     expect(String(url)).toBe('https://git.example.com/api/v1/user')
-    expect((init.headers as Record<string, string>).Authorization).toBe('token legacy-token')
+    expect(new Headers(init.headers).get('Authorization')).toBe('token legacy-token')
   })
 })

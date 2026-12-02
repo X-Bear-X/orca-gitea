@@ -36,7 +36,6 @@ vi.mock('../source-control/pull-request-template', () => ({
 }))
 
 const OLD_ENV = process.env
-const OLD_FETCH = globalThis.fetch
 
 describe('Gitea pull request creation', () => {
   beforeEach(() => {
@@ -61,7 +60,7 @@ describe('Gitea pull request creation', () => {
   afterEach(() => {
     setGiteaApiBaseUrlResolver(null)
     process.env = OLD_ENV
-    globalThis.fetch = OLD_FETCH
+    vi.unstubAllGlobals()
     _resetGiteaRepoRefCache()
   })
 
@@ -93,9 +92,7 @@ describe('Gitea pull request creation', () => {
       expect(init).toBeDefined()
       const requestInit = init!
       expect(requestInit.method).toBe('POST')
-      expect((requestInit.headers as Record<string, string>).Authorization).toBe(
-        'token gitea-token'
-      )
+      expect(new Headers(requestInit.headers).get('Authorization')).toBe('token gitea-token')
       expect(JSON.parse(String(requestInit.body))).toEqual({
         base: 'main',
         head: 'feature/gitea',
@@ -116,7 +113,7 @@ describe('Gitea pull request creation', () => {
         }
       })
     })
-    globalThis.fetch = fetchMock as never
+    vi.stubGlobal('fetch', fetchMock)
 
     await expect(
       createGiteaPullRequest(
@@ -140,9 +137,10 @@ describe('Gitea pull request creation', () => {
   })
 
   it('classifies validation failures from the REST API', async () => {
-    globalThis.fetch = vi.fn(async () =>
-      Response.json({ message: 'Validation failed' }, { status: 422 })
-    ) as never
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ message: 'Validation failed' }, { status: 422 }))
+    )
 
     await expect(
       createGiteaPullRequest(
@@ -163,19 +161,22 @@ describe('Gitea pull request creation', () => {
   })
 
   function stubCreateResponse(createResponse: (init?: RequestInit) => Response): void {
-    globalThis.fetch = vi.fn(async (_input: string | URL | Request, init?: RequestInit) =>
-      init?.method === 'POST'
-        ? createResponse(init)
-        : Response.json([
-            {
-              number: 17,
-              title: 'A change',
-              state: 'open',
-              html_url: 'https://git.example.com/code/team/repo/pulls/17',
-              head: { ref: 'feature' }
-            }
-          ])
-    ) as never
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_input: string | URL | Request, init?: RequestInit) =>
+        init?.method === 'POST'
+          ? createResponse(init)
+          : Response.json([
+              {
+                number: 17,
+                title: 'A change',
+                state: 'open',
+                html_url: 'https://git.example.com/code/team/repo/pulls/17',
+                head: { ref: 'feature' }
+              }
+            ])
+      )
+    )
   }
 
   const changeInput = {
@@ -220,7 +221,7 @@ describe('Gitea pull request creation', () => {
     delete process.env.ORCA_GITEA_API_BASE_URL
     setGiteaApiBaseUrlResolver(() => 'https://settings.example')
     const requested: string[] = []
-    globalThis.fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+    vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
       requested.push(String(input))
       return init?.method === 'POST'
         ? Response.json(
@@ -234,7 +235,7 @@ describe('Gitea pull request creation', () => {
             { status: 201 }
           )
         : Response.json([])
-    }) as never
+    })
 
     await expect(createGiteaPullRequest('/repo', changeInput, 'local')).resolves.toMatchObject({
       ok: true,

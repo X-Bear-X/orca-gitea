@@ -242,34 +242,38 @@ export function TaskPageQunliTaskList({
               })
             }
           >
-            <CollapsibleTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-9 w-full justify-start rounded-none bg-muted/35 px-3 text-left font-normal transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                {open ? (
-                  <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
-                ) : (
-                  <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
-                )}
-                <span className="min-w-0 truncate text-[13px] font-medium text-foreground">
-                  {section.label}
-                </span>
-                <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {section.tasks.length}
-                </span>
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="divide-y divide-border/50 border-t border-border/50">
-              {section.tasks.map((task) => (
-                <TaskRow
-                  key={task.ref}
-                  task={task}
-                  selected={task.ref === selectedRef}
-                  actions={actions}
-                />
-              ))}
+            <div className="bg-muted/35">
+              <CollapsibleTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost-inset"
+                  className="h-9 w-full justify-start text-left"
+                >
+                  {open ? (
+                    <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="min-w-0 truncate text-[13px] font-medium text-foreground">
+                    {section.label}
+                  </span>
+                  <span className="shrink-0 text-[11px] font-normal text-muted-foreground">
+                    {section.tasks.length}
+                  </span>
+                </Button>
+              </CollapsibleTrigger>
+            </div>
+            <CollapsibleContent>
+              <div className="divide-y divide-border/50 border-t border-border/50">
+                {section.tasks.map((task) => (
+                  <TaskRow
+                    key={task.ref}
+                    task={task}
+                    selected={task.ref === selectedRef}
+                    actions={actions}
+                  />
+                ))}
+              </div>
             </CollapsibleContent>
           </Collapsible>
         )

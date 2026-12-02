@@ -53,31 +53,33 @@ export function QunliTaskStatusControl({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-56 p-1" align="start">
-        {allowedQunliStatuses(task, metadata).map((status) => (
-          <button
-            key={status.id}
-            type="button"
-            onClick={() => {
-              setOpen(false)
-              if (status.id !== task.status?.id) {
-                onChange(status.id)
-              }
-            }}
-            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs hover:bg-accent"
-          >
-            <span
-              className={cn(
-                'inline-flex min-w-0 items-center rounded-full border px-1.5 py-0.5 text-[11px] font-medium',
-                qunliStatusPill(status).className
-              )}
-              style={qunliStatusPill(status).style}
+      <PopoverContent className="w-56" align="start">
+        <div className="p-1">
+          {allowedQunliStatuses(task, metadata).map((status) => (
+            <button
+              key={status.id}
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                if (status.id !== task.status?.id) {
+                  onChange(status.id)
+                }
+              }}
+              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs hover:bg-accent"
             >
-              <span className="truncate">{status.name}</span>
-            </span>
-            {status.id === task.status?.id ? <Check className="ml-auto size-3.5" /> : null}
-          </button>
-        ))}
+              <span
+                className={cn(
+                  'inline-flex min-w-0 items-center rounded-full border px-1.5 py-0.5 text-[11px] font-medium',
+                  qunliStatusPill(status).className
+                )}
+                style={qunliStatusPill(status).style}
+              >
+                <span className="truncate">{status.name}</span>
+              </span>
+              {status.id === task.status?.id ? <Check className="ml-auto size-3.5" /> : null}
+            </button>
+          ))}
+        </div>
       </PopoverContent>
     </Popover>
   )

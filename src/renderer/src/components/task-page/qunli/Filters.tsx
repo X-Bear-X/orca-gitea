@@ -135,7 +135,6 @@ export function TaskPageQunliFilters({ list }: { list: TaskPageQunliList }): Rea
                 onClick={refresh}
                 disabled={loading}
                 aria-label={t('taskProviders.qunli.refresh', 'Refresh')}
-                className="border-border/50 bg-transparent hover:bg-muted/50 backdrop-blur-md supports-[backdrop-filter]:bg-transparent"
               >
                 {loading ? (
                   <LoaderCircle className="size-4 animate-spin" />
@@ -158,7 +157,10 @@ export function TaskPageQunliFilters({ list }: { list: TaskPageQunliList }): Rea
             setFilters((current) => ({ ...current, search: event.target.value }))
           }
           placeholder={t('taskProviders.qunli.searchPlaceholder', 'Search title or T17810')}
-          className="h-8 rounded-md border-border/50 bg-background pl-8 pr-8 text-xs"
+          surface="background"
+          inset="leadingIcon"
+          adornment="trailing"
+          className="h-8"
         />
         {filters.search ? (
           <button

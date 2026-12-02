@@ -19,8 +19,9 @@ const DEFAULT_GITEA_CLI_EXEC_TIMEOUT_MS = 30_000
 /** gt is the official Gitea CLI; tea is its archived predecessor kept for older servers. */
 export type GiteaCliCommand = 'gt' | 'tea'
 
-export type GiteaCliExecOptions = Omit<GitExecOptions, 'cwd'> & {
+export type GiteaCliExecOptions = Omit<GitExecOptions, 'cwd' | 'encoding'> & {
   cwd?: string
+  encoding?: BufferEncoding
   wslDistro?: string
   idempotent?: boolean
   allowDefaultWslFallback?: boolean
@@ -43,7 +44,7 @@ export async function giteaCliExecFileAsync(
         resolved.args,
         {
           cwd: resolved.cwd,
-          encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
+          encoding: options.encoding ?? 'utf-8',
           maxBuffer: options.maxBuffer,
           timeout: timeoutMs,
           env,
@@ -52,7 +53,8 @@ export async function giteaCliExecFileAsync(
         },
         resolved.termination
       )
-      return { stdout: stdout as string, stderr: stderr as string }
+      // A string encoding is always requested, so both streams arrive decoded.
+      return { stdout: String(stdout), stderr: String(stderr) }
     } catch (err) {
       lastError = err
       const { stderr } = extractExecError(err)

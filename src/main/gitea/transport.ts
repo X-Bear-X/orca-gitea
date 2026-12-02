@@ -155,7 +155,10 @@ async function requestViaCli(
       if (parseGiteaCliApiStatus(captured.stderr) !== null) {
         ;({ stdout, stderr } = captured)
       } else if (
-        (error as { killed?: unknown }).killed === true ||
+        (typeof error === 'object' &&
+          error !== null &&
+          'killed' in error &&
+          error.killed === true) ||
         /timed out/i.test(captured.stderr)
       ) {
         throw new GiteaTransportError('Request timed out', { timedOut: true })

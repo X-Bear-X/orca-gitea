@@ -105,7 +105,7 @@ export function QunliTaskSheetBody({
       <aside className="border-t border-border/50 bg-muted/20 px-3 py-3 xl:border-l xl:border-t-0">
         <Button
           onClick={() => onStartWorkspace(task)}
-          className="mb-3 w-full justify-center gap-2 sm:hidden"
+          className="mb-3 w-full justify-center sm:hidden"
         >
           {t('taskProviders.qunli.startWorkspace', 'Start workspace')}
           <ArrowRight className="size-4" />

@@ -63,7 +63,8 @@ async function postPullRequest(
       })
     }
     try {
-      return JSON.parse(response.text) as RawGiteaPullRequest
+      const created: RawGiteaPullRequest = JSON.parse(response.text)
+      return created
     } catch (error) {
       // A non-JSON success (an SSO, proxy or sign-in HTML page) never reached the provider's API.
       if (response.contentType != null && !response.contentType.includes('json')) {

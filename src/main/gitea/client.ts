@@ -72,7 +72,8 @@ async function requestJsonAtBase<T>(
       }
       return null
     }
-    return JSON.parse(response.text) as T
+    const parsed: T = JSON.parse(response.text)
+    return parsed
   } catch (error) {
     if (throwOnFailure) {
       throw error

@@ -14,6 +14,11 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
     load: async () => (await import('./bot.js')).BOT_HANDLERS
   },
   {
+    name: 'bot-chats-prune',
+    keys: ['bot chats prune'],
+    load: async () => (await import('./bot-chats-prune.js')).BOT_CHATS_PRUNE_HANDLERS
+  },
+  {
     name: 'bot-create',
     keys: ['bot create'],
     load: async () => (await import('./bot-create.js')).BOT_CREATE_HANDLERS

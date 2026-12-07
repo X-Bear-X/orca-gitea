@@ -15,35 +15,19 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { requestJsonAtBase, type GiteaRequestOptions } from './api-request'
-import { giteaEnvToken } from './transport'
 import {
-  getGiteaCliState,
-  giteaCliAccountLabel,
-  giteaCliAuthFields,
-  type GiteaCliAuthFields
-} from './cli-logins'
-import {
-  getGiteaAuthConfig,
   giteaApiBaseUrlForRepo,
   giteaAuthHeadersForBaseUrl,
   normalizeGiteaApiBaseUrl
 } from './auth-config'
 
 export { giteaAuthHeadersForBaseUrl, normalizeGiteaApiBaseUrl }
+export { getGiteaAuthStatus, type GiteaAuthStatus } from './auth-status'
 
 // Forgejo may spend several seconds loading reviewers for one pulls page.
 const PULL_REQUEST_LIST_TIMEOUT_MS = 15_000
 const PULL_REQUEST_PAGE_LIMIT = 50
 const MAX_PULL_REQUEST_PAGES = 5
-
-export type GiteaAuthStatus = {
-  configured: boolean
-  authenticated: boolean
-  account: string | null
-  baseUrl: string | null
-  baseUrlFromEnv?: boolean
-  tokenConfigured: boolean
-} & GiteaCliAuthFields
 
 type BranchLookupOptions = HostedReviewExecutionOptions & { creationBaseBranch?: string }
 
@@ -124,69 +108,6 @@ async function findPullRequestByHead(
   // Servers without the filter ignore `head`. An empty list is authoritative either way.
   const first = list[0]
   return first === undefined ? null : matchesBranch(first, branch) ? first : undefined
-}
-
-export async function getGiteaAuthStatus(
-  options: { force?: boolean } = {}
-): Promise<GiteaAuthStatus> {
-  const cli = await getGiteaCliState(options)
-  if (cli.logins.length > 0) {
-    return {
-      configured: true,
-      authenticated: true,
-      account: giteaCliAccountLabel(cli.logins),
-      baseUrl: cli.logins[0].url,
-      tokenConfigured: giteaEnvToken() !== null,
-      ...giteaCliAuthFields(cli)
-    }
-  }
-  return { ...(await getGiteaTokenAuthStatus()), ...giteaCliAuthFields(cli) }
-}
-
-type GiteaTokenAuthStatus = Omit<GiteaAuthStatus, keyof GiteaCliAuthFields>
-
-async function getGiteaTokenAuthStatus(): Promise<GiteaTokenAuthStatus> {
-  const config = getGiteaAuthConfig()
-  const tokenConfigured = config.token !== null
-  const baseUrlFromEnv = config.apiBaseUrlFromEnv === true
-  if (!config.apiBaseUrl) {
-    return {
-      configured: false,
-      authenticated: false,
-      account: null,
-      baseUrl: null,
-      baseUrlFromEnv,
-      tokenConfigured
-    }
-  }
-
-  if (!tokenConfigured) {
-    const version = await requestJsonAtBase<{ version?: string }>(config.apiBaseUrl, '/version', {
-      timeoutMs: 4000
-    })
-    return {
-      configured: version !== null,
-      authenticated: false,
-      account: null,
-      baseUrl: config.apiBaseUrl,
-      baseUrlFromEnv,
-      tokenConfigured
-    }
-  }
-
-  const user = await requestJsonAtBase<{
-    login?: string | null
-    username?: string | null
-    full_name?: string | null
-  }>(config.apiBaseUrl, '/user', { timeoutMs: 4000 })
-  return {
-    configured: true,
-    authenticated: user !== null,
-    account: user?.login ?? user?.username ?? user?.full_name ?? null,
-    baseUrl: config.apiBaseUrl,
-    baseUrlFromEnv,
-    tokenConfigured
-  }
 }
 
 export async function getGiteaPullRequest(

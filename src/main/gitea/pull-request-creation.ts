@@ -14,10 +14,7 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
-import {
-  getGiteaPullRequestForBranch,
-  invalidateGiteaPullRequestScanForRepo
-} from './client'
+import { getGiteaPullRequestForBranch, invalidateGiteaPullRequestScanForRepo } from './client'
 import { giteaRequest, GiteaTransportError } from './transport'
 import { giteaApiBaseUrlForRepo, giteaAuthHeadersForBaseUrl } from './auth-config'
 import { giteaCliLoginForApiBase } from './cli-logins'

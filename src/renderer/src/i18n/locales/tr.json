@@ -2960,8 +2960,6 @@
     },
     "integrations": {
       "gitea": {
-        "tokenNeedsServerUrlMessage": "<tokenEnv>{{tokenEnv}}</tokenEnv> ayarlanmış. Orca'nın belirtecinizi yalnızca Gitea ana makinenize göndermesi için aşağıya Gitea sunucunuzun URL'sini girin (veya <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> değişkenini ayarlayın).",
-        "configureServerUrlMessage": "Herkese açık repository'ler, kendi Git remote'ları üzerinden algılanır. Özel repository'ler için <tokenEnv>{{tokenEnv}}</tokenEnv> değişkenini ayarlayın ve aşağıya Gitea sunucunuzun URL'sini girin (veya <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> değişkenini ayarlayın).",
         "invalidServerUrl": "Geçerli bir http:// veya https:// Gitea sunucu URL’si girin.",
         "serverUrlPlaceholder": "https://git.company.com",
         "serverUrlLabel": "Gitea sunucu URL’si",

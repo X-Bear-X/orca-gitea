@@ -2595,8 +2595,6 @@
     },
     "integrations": {
       "gitea": {
-        "tokenNeedsServerUrlMessage": "<tokenEnv>{{tokenEnv}}</tokenEnv> est défini. Saisissez l’URL de votre serveur Gitea ci-dessous (ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) pour qu’Orca envoie votre jeton uniquement à votre hôte Gitea.",
-        "configureServerUrlMessage": "Les dépôts publics sont détectés à partir de leur dépôt distant Git. Pour les dépôts privés, définissez <tokenEnv>{{tokenEnv}}</tokenEnv> et saisissez l’URL de votre serveur Gitea ci-dessous (ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>).",
         "invalidServerUrl": "Saisissez une URL de serveur Gitea valide commençant par http:// ou https://.",
         "serverUrlPlaceholder": "https://git.company.com",
         "serverUrlLabel": "URL du serveur Gitea",

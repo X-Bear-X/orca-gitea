@@ -3157,11 +3157,9 @@
     },
     "integrations": {
       "gitea": {
-        "tokenNeedsServerUrlMessage": "Переменная <tokenEnv>{{tokenEnv}}</tokenEnv> задана. Укажите ниже URL своего сервера Gitea (или задайте <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>), чтобы Orca отправляла ваш токен только на ваш хост Gitea.",
         "invalidServerUrl": "Введите действительный URL сервера Gitea, начинающийся с http:// или https://.",
         "saveServerUrl": "Сохранить",
         "serverUrlLabel": "URL сервера Gitea",
-        "configureServerUrlMessage": "Публичные репозитории определяются по их удалённым адресам Git. Для приватных репозиториев задайте <tokenEnv>{{tokenEnv}}</tokenEnv> и укажите ниже URL своего сервера Gitea (или задайте <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>).",
         "serverUrlPlaceholder": "https://git.company.com",
         "saveFailed": "Не удалось сохранить URL сервера Gitea.",
         "envOverrideNotice": "Переменная <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> задана в этой среде и переопределяет URL, сохранённый в Настройках.",

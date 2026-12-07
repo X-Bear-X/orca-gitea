@@ -15,36 +15,42 @@ export const QUNLI_METHODS = [
   defineMethod({
     name: 'qunli.connect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: QunliConnect,
     handler: async (params, { runtime }) => runtime.qunliConnect(params.apiKey.trim())
   }),
   defineMethod({
     name: 'qunli.disconnect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: null,
     handler: async (_params, { runtime }) => runtime.qunliDisconnect()
   }),
   defineMethod({
     name: 'qunli.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: null,
     handler: async (_params, { runtime }) => runtime.qunliStatus()
   }),
   defineMethod({
     name: 'qunli.testConnection',
     permission: 'workspace',
+    share: 'not-shared',
     params: null,
     handler: async (_params, { runtime }) => runtime.qunliTestConnection()
   }),
   defineMethod({
     name: 'qunli.metadata',
     permission: 'workspace',
+    share: 'not-shared',
     params: QunliMetadata,
     handler: async (params, { runtime }) => runtime.qunliMetadata(params?.force)
   }),
   defineMethod({
     name: 'qunli.listTasks',
     permission: 'workspace',
+    share: 'not-shared',
     params: QunliListTasks,
     handler: async (params, { runtime }) =>
       runtime.qunliListTasks(normalizeQunliTaskListFilter(params?.filter))
@@ -52,12 +58,14 @@ export const QUNLI_METHODS = [
   defineMethod({
     name: 'qunli.getTask',
     permission: 'workspace',
+    share: 'not-shared',
     params: QunliTaskRef,
     handler: async (params, { runtime }) => runtime.qunliGetTask(normalizeQunliTaskRef(params.ref))
   }),
   defineMethod({
     name: 'qunli.taskComments',
     permission: 'workspace',
+    share: 'not-shared',
     params: QunliTaskRef,
     handler: async (params, { runtime }) =>
       runtime.qunliTaskComments(normalizeQunliTaskRef(params.ref))
@@ -65,6 +73,7 @@ export const QUNLI_METHODS = [
   defineMethod({
     name: 'qunli.updateTaskStatus',
     permission: 'workspace',
+    share: 'not-shared',
     params: QunliUpdateTaskStatus,
     handler: async (params, { runtime }) =>
       runtime.qunliUpdateTaskStatus(normalizeQunliTaskRef(params.ref), params.statusId.trim())

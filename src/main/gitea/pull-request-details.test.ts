@@ -163,6 +163,6 @@ describe('Gitea pull request details', () => {
   })
 })
 
-function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
-  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+function stubHttp(fetch: MainHttpClient['fetch']): void {
+  setMainHttpClient({ fetch, proxySession: () => null })
 }

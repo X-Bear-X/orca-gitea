@@ -51,7 +51,6 @@ import {
   type RuntimeHostedReviewForBranchArgs
 } from './runtime-hosted-review-for-branch'
 import { readGitHubRepoPathUnlessWslStopped } from '../../../ipc/source-control/github-repo-routing'
-import { getGiteaJobLog, getGiteaPullRequestDetails } from '../../../gitea/pull-request-details'
 
 type HostedReviewTargetArgs = { repoSelector: string; worktreeSelector?: string }
 
@@ -75,23 +74,6 @@ export class RuntimeHostedReviewCommands {
   ): Promise<GitHubOwnerRepo | null> {
     const repo = await this.deps.resolveRepo(repoSelector)
     return readRuntimeRepoIdentity('slug', repo, this.deps, readOptions)
-  }
-
-  /** Gitea checks-panel reads run on the repo's owner host, so remote-runtime workspaces see them too. */
-  private async giteaReadTarget(repoSelector: string) {
-    const repo = await this.deps.resolveRepo(repoSelector)
-    const connectionId = hostedReviewSshConnectionId(getStoredRepoExecutionHostId(repo))
-    return { path: repo.path, connectionId, options: this.deps.getExecutionOptions(repo) ?? {} }
-  }
-
-  async getGiteaPullRequestDetails(repoSelector: string, prNumber: number) {
-    const t = await this.giteaReadTarget(repoSelector)
-    return getGiteaPullRequestDetails(t.path, prNumber, t.connectionId, t.options)
-  }
-
-  async getGiteaJobLog(repoSelector: string, jobId: number) {
-    const t = await this.giteaReadTarget(repoSelector)
-    return getGiteaJobLog(t.path, jobId, t.connectionId, t.options)
   }
 
   async getRepoUpstream(

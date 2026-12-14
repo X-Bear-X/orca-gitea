@@ -315,6 +315,6 @@ it('only reroutes a repo through the Settings server URL when it is on that host
   vi.unstubAllEnvs()
 })
 
-function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
-  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+function stubHttp(fetch: MainHttpClient['fetch']): void {
+  setMainHttpClient({ fetch, proxySession: () => null })
 }

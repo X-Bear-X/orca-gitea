@@ -1,7 +1,7 @@
 import { taskProviderErrorMessage } from '@/lib/work-items/task-provider-error-copy'
 import { useId, useState } from 'react'
 import { LoaderCircle, Lock } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,7 +30,7 @@ export function QunliConnectDialog({
   onConnected
 }: QunliConnectDialogProps): React.JSX.Element {
   const t = useTranslate()
-  const connectQunli = useAppStore((s) => s.connectQunli)
+  const connectQunli = appStoreActions.connectQunli
   const mountedRef = useMountedRef()
   const inputId = useId()
   const errorId = useId()

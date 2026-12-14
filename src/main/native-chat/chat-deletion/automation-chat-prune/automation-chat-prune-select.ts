@@ -19,6 +19,11 @@ export type AutomationChatSources = {
   journal: (sessionId: string) => AutomationChatJournalFacts | null
   loaded: (sessionId: string) => boolean
   tabOpen: (sessionId: string) => boolean
+  /** Tabless but still open; the quiet close, not prune, ends these. */
+  inBackground: (sessionId: string) => boolean
+  /** Neither in a tab nor in the background, and the background list has settled. */
+  explicitlyClosed: (sessionId: string) => boolean
+  threadLinked: (sessionIds: readonly string[]) => boolean
   /** Sessions an item that is not done or canceled names as its chat. */
   openItemChats: ReadonlySet<string>
   /** Sessions coordinating a Run with a task not completed or failed. */
@@ -81,6 +86,14 @@ function keepReasons(
     ['lease-live', records.some((record) => record.lease.claimStatus !== 'released')],
     ['loaded', any(sources.loaded)],
     ['tab-open', any(sources.tabOpen)],
+    ['background-open', any(sources.inBackground)],
+    [
+      'close-unsettled',
+      any(
+        (id) => !sources.tabOpen(id) && !sources.inBackground(id) && !sources.explicitlyClosed(id)
+      )
+    ],
+    ['thread-linked', sources.threadLinked([root, ...ids])],
     ['journal-unreadable', facts.some((fact) => fact === null)],
     ['journal-busy', facts.some((fact) => fact?.busy === true)],
     ['open-items', any((id) => sources.openItemChats.has(id))],
@@ -115,7 +128,8 @@ export function selectAutomationChats(
       ...records.flatMap((record) => [
         record.createdAt,
         record.updatedAt,
-        record.lastTurn?.at ?? 0
+        record.lastTurn?.at ?? 0,
+        record.reopenedAt ?? 0
       ]),
       ...facts.map((fact) => fact?.lastActivityAt ?? 0)
     )

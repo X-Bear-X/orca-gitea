@@ -100,9 +100,23 @@ function record(
 // The selection is the safety boundary an agent may invoke: each hold must keep its chat.
 it('selects only quiet automation chats, keeping each held one with its reason', () => {
   const { db } = openDomain(tempDir())
-  const ids = Array.from({ length: 10 }, (_, n) => uuid(n + 1))
-  const [quiet, spoke, busy, item, run, recent, live, home, manual, mailed] = ids
-  for (const id of [quiet, item, run, live, home]) {
+  const ids = Array.from({ length: 13 }, (_, n) => uuid(n + 1))
+  const [
+    quiet,
+    spoke,
+    busy,
+    item,
+    run,
+    recent,
+    live,
+    home,
+    manual,
+    mailed,
+    background,
+    unsettled,
+    linked
+  ] = ids
+  for (const id of [quiet, item, run, live, home, background, unsettled, linked]) {
     seedJournal(db, id, ['automation'])
   }
   seedJournal(db, spoke, ['automation', 'mail', 'person'])
@@ -119,6 +133,9 @@ it('selects only quiet automation chats, keeping each held one with its reason',
       journal: (id) => readSessionJournalFacts(db, id),
       loaded: () => false,
       tabOpen: () => false,
+      inBackground: (id) => id === background,
+      explicitlyClosed: (id) => id !== background && id !== unsettled,
+      threadLinked: (chatIds) => chatIds.includes(linked),
       openItemChats: new Set([item]),
       openRunCoordinators: new Set([run]),
       openDispatchSessions: new Set()
@@ -134,7 +151,10 @@ it('selects only quiet automation chats, keeping each held one with its reason',
     [run]: ['open-run-tasks'],
     [recent]: ['too-recent'],
     [live]: ['lease-live'],
-    [home]: ['home']
+    [home]: ['home'],
+    [background]: ['background-open'],
+    [unsettled]: ['close-unsettled'],
+    [linked]: ['thread-linked']
   })
 })
 
@@ -182,7 +202,9 @@ it('previews without writing, then deletes only the transcripts its tombstone na
         listRecords: () => records,
         listConversations: () => records,
         getConversation: (id: string) => records.find((entry) => entry.sessionId === id),
-        getVisibleSessionTabIndex: () => -1
+        getVisibleSessionTabIndex: () => -1,
+        isSessionInBackground: () => false,
+        isSessionExplicitlyClosed: () => true
       }
     },
     hasSession: () => false,

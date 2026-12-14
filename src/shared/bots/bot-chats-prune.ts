@@ -10,6 +10,9 @@ export type BotChatPruneKeepReason =
   | 'lease-live'
   | 'loaded'
   | 'tab-open'
+  | 'background-open'
+  | 'close-unsettled'
+  | 'thread-linked'
   | 'journal-busy'
   | 'journal-unreadable'
   | 'open-items'
@@ -66,6 +69,9 @@ export const BOT_CHAT_PRUNE_REASON_TEXT: Record<BotChatPruneKeepReason, string> 
   'lease-live': 'its agent lease is still held',
   loaded: 'open in the chat host (may be running)',
   'tab-open': 'its tab is open',
+  'background-open': 'still open in the background (the 7-day quiet close closes it first)',
+  'close-unsettled': 'Orca has not yet settled whether it is closed',
+  'thread-linked': 'linked to an external conversation thread',
   'journal-busy': 'a turn, send or queued message is still in flight',
   'journal-unreadable': 'its journal could not be read',
   'open-items': 'an item linked to it is not done or canceled',

@@ -23,6 +23,7 @@ import { isBotBackgroundRun } from '../../../bots/bot-background-run-records'
 import { botItemsFileExists, botItemsStoreFile } from '../../../bots/bot-items-input'
 import type { OrcaRuntimeService } from '../../../runtime/orca-runtime'
 import { deleteOrcaChat } from '../orca-chat-delete'
+import { isThreadLinkedChat } from '../../../bots/bot-finished-chat-close'
 import {
   readSessionJournalFacts,
   readTombstoneConversations
@@ -48,7 +49,7 @@ export type AutomationChatPruneRuntime = {
   bots: Pick<OrcaRuntimeService['bots'], 'list'>
   lookAround: Pick<OrcaRuntimeService['lookAround'], 'botOfLook' | 'botOfTidyUp'>
   getOrchestrationDb: () => { db: Database.Database }
-}
+} & Partial<Pick<OrcaRuntimeService, 'getExternalConversationSeam' | 'requireStore'>>
 
 export type AutomationChatPruneRequest = {
   bot: Bot
@@ -207,7 +208,10 @@ function sourcesFor(
     homeRoots,
     journal: (sessionId) => readSessionJournalFacts(journal, sessionId),
     loaded: host.hasSession,
-    tabOpen: (sessionId) => host.isSessionTabVisible(sessionId)
+    tabOpen: (sessionId) => host.isSessionTabVisible(sessionId),
+    inBackground: (sessionId) => host.deps.store.isSessionInBackground(sessionId),
+    explicitlyClosed: (sessionId) => host.deps.store.isSessionExplicitlyClosed(sessionId),
+    threadLinked: (sessionIds) => isThreadLinkedChat(runtime, sessionIds)
   }
 }
 

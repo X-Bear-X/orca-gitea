@@ -10,6 +10,13 @@ import { reconcileSourceControlSettingsUpdate } from '../persistence/applying-se
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
 
+// No gt or tea on PATH, so the status comes from the token config under test.
+vi.mock('../git/command-runner/hosted-cli/gitea-cli-exec-file', () => ({
+  giteaCliExecFileAsync: async (command: string) => {
+    throw Object.assign(new Error(`spawn ${command} ENOENT`), { code: 'ENOENT' })
+  }
+}))
+
 describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () => {
   afterEach(() => {
     setGiteaApiBaseUrlResolver(null)
@@ -35,7 +42,10 @@ describe('Gitea auth config and settings validation (STA-21665, STA-21666)', () 
         account: null,
         baseUrl: null,
         baseUrlFromEnv: false,
-        tokenConfigured: false
+        tokenConfigured: false,
+        cliInstalled: false,
+        cliAuthenticated: false,
+        cli: null
       })
     }
   })

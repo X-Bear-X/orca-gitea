@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setMainHttpClient, type MainHttpClient } from '../network/http-client'
 
 const { giteaCliExecFileAsyncMock } = vi.hoisted(() => ({
   giteaCliExecFileAsyncMock: vi.fn()
@@ -68,12 +69,12 @@ describe('Gitea transport', () => {
     delete process.env.ORCA_GITEA_TOKEN
     _resetGiteaCliStateCache()
     giteaCliExecFileAsyncMock.mockReset()
-    vi.unstubAllGlobals()
+    setMainHttpClient(null)
   })
 
   afterAll(() => {
     process.env = OLD_ENV
-    vi.unstubAllGlobals()
+    setMainHttpClient(null)
   })
 
   it('reads the HTTP status both CLIs print with -i', () => {
@@ -207,7 +208,7 @@ describe('Gitea transport', () => {
     const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) =>
       Response.json({ login: 'ana' })
     )
-    vi.stubGlobal('fetch', fetchMock)
+    stubHttp(fetchMock)
 
     await expect(giteaRequest('https://git.example.com/api/v1', '/user')).resolves.toEqual({
       status: 200,
@@ -219,3 +220,7 @@ describe('Gitea transport', () => {
     expect(new Headers(init.headers).get('Authorization')).toBe('token legacy-token')
   })
 })
+
+function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
+  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+}

@@ -33,6 +33,8 @@
 8 src/main/native-chat/agent-session-journal/writing/command-receipt-table.ts
 2 src/main/native-chat/agent-session-journal/writing/journal-goal-attachment-inverse.ts
 4 src/main/native-chat/agent-session-journal/writing/mail-withdrawal-receipts.ts
+10 src/main/native-chat/chat-deletion/automation-chat-prune/automation-chat-journal-facts.ts # user-run `orca bot chats prune` maintenance: bounded reads of one bot's chats, never on a timer or startup
+1 src/main/native-chat/chat-deletion/automation-chat-prune/automation-chat-prune.ts # user-run `orca bot chats prune` maintenance: bounded reads of one bot's chats, never on a timer or startup
 13 src/main/persistence/moving-wsl-projects/desktop-state/wsl-move-orchestration-history-rewrite.ts
 8 src/main/persistence/profile-state/automation-runs/profile-state-automation-runs-migration.ts
 4 src/main/persistence/profile-state/automation-runs/profile-state-automation-runs-reader.ts

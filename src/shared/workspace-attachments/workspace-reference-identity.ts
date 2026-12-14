@@ -80,7 +80,9 @@ export function parseWorkspaceReferenceUrl(
 ): WorkspaceAttachment {
   const url = referenceUrl(input)
   const knownProvider = referenceHostProvider(url.hostname)
-  const item = parseReferenceRoute(url, knownProvider ?? providerHint, input)
+  const item =
+    parseQunliReferenceUrl(url.href) ??
+    parseReferenceRoute(url, knownProvider ?? providerHint, input)
   if (
     (knownProvider && item.provider !== knownProvider) ||
     (providerHint && item.provider !== providerHint)
@@ -107,10 +109,6 @@ function parseReferenceRoute(
       linearOrganizationUrlKey: linear.organizationUrlKey.toLowerCase(),
       url: url.href
     }
-  }
-  const qunli = parseQunliReferenceUrl(url.href)
-  if (qunli) {
-    return qunli
   }
   // Git hosts (and Bitbucket Server /repos/ file views) also serve /browse/KEY-1 paths.
   const jira =

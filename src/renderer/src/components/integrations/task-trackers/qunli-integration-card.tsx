@@ -12,6 +12,7 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -27,9 +28,9 @@ export function QunliIntegrationCard(): React.JSX.Element {
   const qunliStatus = useAppStore((s) => s.qunliStatus)
   const qunliStatusChecked = useAppStore((s) => s.qunliStatusChecked)
   const qunliStatusContextKey = useAppStore((s) => s.qunliStatusContextKey)
-  const disconnectQunli = useAppStore((s) => s.disconnectQunli)
-  const testQunliConnection = useAppStore((s) => s.testQunliConnection)
-  const checkQunliConnection = useAppStore((s) => s.checkQunliConnection)
+  const disconnectQunli = appStoreActions.disconnectQunli
+  const testQunliConnection = appStoreActions.testQunliConnection
+  const checkQunliConnection = appStoreActions.checkQunliConnection
   const settings = useAppStore((s) => s.settings)
   const mountedRef = useMountedRef()
   const subordinateRowClass = useIntegrationSubordinateRowClass('flex items-center gap-3')

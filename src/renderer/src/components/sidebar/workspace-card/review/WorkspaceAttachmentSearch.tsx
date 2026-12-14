@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
 import type { WorkspaceAttachment } from '../../../../../../shared/worktree/types'
 import type { RowEntry } from '../../../new-workspace/name-field/smart-workspace-name-field-model'
@@ -50,7 +50,7 @@ export function WorkspaceAttachmentSearch({
   onRetry: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const qunliAccountId = useAppStore((s) => s.qunliStatus.viewer?.accountId ?? null)
+  const qunliAccountId = useAppStoreKey('qunliStatus', (status) => status.viewer?.accountId ?? null)
   const [selection, setSelection] = useState('')
   const inputId = useId()
   const contexts = useMemo(

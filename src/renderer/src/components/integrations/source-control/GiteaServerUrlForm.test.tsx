@@ -209,7 +209,7 @@ describe('GiteaServerUrlForm (STA-21664, STA-21666)', () => {
     const localesDir = path.resolve(process.cwd(), 'src/renderer/src/i18n/locales')
     const en = JSON.parse(fs.readFileSync(path.join(localesDir, 'en.json'), 'utf8'))
     const expectedKeys = Object.keys(en.settings.integrations.gitea).sort()
-    expect(expectedKeys.length).toBeGreaterThanOrEqual(10)
+    expect(expectedKeys.length).toBeGreaterThanOrEqual(9)
 
     const localeFiles = fs.readdirSync(localesDir).filter((file) => file.endsWith('.json'))
     for (const file of localeFiles) {

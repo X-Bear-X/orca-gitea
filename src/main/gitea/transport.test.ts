@@ -205,7 +205,7 @@ describe('Gitea transport', () => {
     primeCli({ gt: [], tea: null })
     process.env.ORCA_GITEA_TOKEN = 'legacy-token'
     process.env.ORCA_GITEA_API_BASE_URL = 'https://git.example.com'
-    const fetchMock = vi.fn(async (_url: URL, _init: RequestInit) =>
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
       Response.json({ login: 'ana' })
     )
     stubHttp(fetchMock)
@@ -217,10 +217,10 @@ describe('Gitea transport', () => {
     })
     const [url, init] = fetchMock.mock.calls[0]
     expect(String(url)).toBe('https://git.example.com/api/v1/user')
-    expect(new Headers(init.headers).get('Authorization')).toBe('token legacy-token')
+    expect(new Headers(init?.headers).get('Authorization')).toBe('token legacy-token')
   })
 })
 
-function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
-  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+function stubHttp(fetch: MainHttpClient['fetch']): void {
+  setMainHttpClient({ fetch, proxySession: () => null })
 }

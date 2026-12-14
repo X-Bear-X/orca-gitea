@@ -11,6 +11,7 @@ import {
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import type { QunliTask } from '../../../../../shared/qunli/qunli-types'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { qunliBoardStatuses, TaskPageQunliBoard } from './Board'
@@ -40,7 +41,7 @@ export function TaskPageQunliContent({
   const [connectOpen, setConnectOpen] = useState(false)
   const [selectedRef, setSelectedRef] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState(readViewMode)
-  const checkQunliConnection = useAppStore((s) => s.checkQunliConnection)
+  const checkQunliConnection = appStoreActions.checkQunliConnection
   const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
   const providerRuntimeContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
     getProviderRuntimeContextKey(settings)

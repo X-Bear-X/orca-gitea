@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setMainHttpClient, type MainHttpClient } from '../network/http-client'
 
 const { gitExecFileAsyncMock } = vi.hoisted(() => ({
   gitExecFileAsyncMock: vi.fn()
@@ -37,7 +38,7 @@ function stubGitea(routes: Record<string, unknown>): ReturnType<typeof vi.fn> {
     const body = routes[match]
     return typeof body === 'string' ? new Response(body) : jsonResponse(body)
   })
-  vi.stubGlobal('fetch', fetchMock)
+  stubHttp(fetchMock)
   return fetchMock
 }
 
@@ -54,12 +55,12 @@ describe('Gitea pull request details', () => {
       stderr: ''
     })
     _resetGiteaRepoRefCache()
-    vi.unstubAllGlobals()
+    setMainHttpClient(null)
   })
 
   afterAll(() => {
     process.env = OLD_ENV
-    vi.unstubAllGlobals()
+    setMainHttpClient(null)
   })
 
   it('lists jobs from the latest run of each workflow and merges all comment kinds', async () => {
@@ -161,3 +162,7 @@ describe('Gitea pull request details', () => {
     await expect(getGiteaJobLog('/repo', 5)).resolves.toEqual({ ok: true, log: '' })
   })
 })
+
+function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
+  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+}

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setMainHttpClient, type MainHttpClient } from '../network/http-client'
 import { createGiteaPullRequest, isGiteaReviewCreationAuthenticated } from './pull-request-creation'
 import { _resetGiteaRepoRefCache } from './repository-ref'
 import { _resetGiteaCliStateCache } from './cli-logins'
@@ -60,7 +61,7 @@ describe('Gitea pull request creation', () => {
   afterEach(() => {
     setGiteaApiBaseUrlResolver(null)
     process.env = OLD_ENV
-    vi.unstubAllGlobals()
+    setMainHttpClient(null)
     _resetGiteaRepoRefCache()
   })
 
@@ -113,7 +114,7 @@ describe('Gitea pull request creation', () => {
         }
       })
     })
-    vi.stubGlobal('fetch', fetchMock)
+    stubHttp(fetchMock)
 
     await expect(
       createGiteaPullRequest(
@@ -137,10 +138,7 @@ describe('Gitea pull request creation', () => {
   })
 
   it('classifies validation failures from the REST API', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => Response.json({ message: 'Validation failed' }, { status: 422 }))
-    )
+    stubHttp(vi.fn(async () => Response.json({ message: 'Validation failed' }, { status: 422 })))
 
     await expect(
       createGiteaPullRequest(
@@ -161,8 +159,7 @@ describe('Gitea pull request creation', () => {
   })
 
   function stubCreateResponse(createResponse: (init?: RequestInit) => Response): void {
-    vi.stubGlobal(
-      'fetch',
+    stubHttp(
       vi.fn(async (_input: string | URL | Request, init?: RequestInit) =>
         init?.method === 'POST'
           ? createResponse(init)
@@ -221,7 +218,7 @@ describe('Gitea pull request creation', () => {
     delete process.env.ORCA_GITEA_API_BASE_URL
     setGiteaApiBaseUrlResolver(() => 'https://settings.example')
     const requested: string[] = []
-    vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+    stubHttp(async (input: string | URL | Request, init?: RequestInit) => {
       requested.push(String(input))
       return init?.method === 'POST'
         ? Response.json(
@@ -317,3 +314,7 @@ it('only reroutes a repo through the Settings server URL when it is on that host
   expect(giteaApiBaseUrlForRepo(repo)).toBe('https://env.gitea.example/api/v1')
   vi.unstubAllEnvs()
 })
+
+function stubHttp(fetch: (...args: never[]) => Promise<Response>): void {
+  setMainHttpClient({ fetch: fetch as MainHttpClient['fetch'], proxySession: () => null })
+}

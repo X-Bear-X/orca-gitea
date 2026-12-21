@@ -86,7 +86,7 @@ function statusForHostScope(
             ? 'Bitbucket'
             : s.azureDevOpsStatus === 'configured'
               ? 'Azure DevOps'
-              : s.giteaStatus === 'configured'
+              : s.giteaStatus === 'connected'
                 ? 'Gitea'
                 : null
     : defaultStatus.reviewProviderName

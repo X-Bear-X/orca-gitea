@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import type { QunliComment, QunliTaskDetail } from '../../../../../shared/qunli/qunli-types'
 import { qunliGetTask, qunliTaskComments } from '@/runtime/qunli/runtime-qunli-client'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export function useQunliTaskDetail(ref: string | null) {
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   const [detail, setDetail] = useState<QunliTaskDetail | null>(null)
   const [comments, setComments] = useState<QunliComment[]>([])
   const [loading, setLoading] = useState(false)

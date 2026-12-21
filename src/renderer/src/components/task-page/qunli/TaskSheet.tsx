@@ -12,7 +12,7 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { taskProviderErrorMessage } from '@/lib/work-items/task-provider-error-copy'
 import { qunliUpdateTaskStatus } from '@/runtime/qunli/runtime-qunli-client'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { QunliAccountMetadata, QunliTask } from '../../../../../shared/qunli/qunli-types'
 import { formatRelativeTime } from '../task-page-source-context'
 import { getQunliPriorityTone } from './qunli-list-model'
@@ -35,7 +35,7 @@ export function TaskPageQunliTaskSheet({
   onTaskChanged: (task: QunliTask) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   const detailState = useQunliTaskDetail(task?.ref ?? null)
   const [savingStatus, setSavingStatus] = useState(false)
   const displayed = detailState.detail ?? task

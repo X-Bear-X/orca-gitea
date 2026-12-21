@@ -10,6 +10,7 @@ import {
 } from '@/lib/work-items/qunli/qunli-task-workspace-attachment'
 import { qunliTaskWorkspaceName } from '@/lib/work-items/qunli/qunli-branch-name'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { QunliTask } from '../../../../../shared/qunli/qunli-types'
 import { normalizeTaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
@@ -23,7 +24,7 @@ export function useQunliWorkspaceActions(model: TaskPageComposerActionsModel) {
     openModal,
     repos
   } = model
-  const viewer = useAppStore((s) => s.qunliStatus.viewer)
+  const viewer = useAppStoreKey('qunliStatus', (status) => status.viewer)
   const accountId = viewer?.accountId ?? null
 
   const sourceContext = useMemo(

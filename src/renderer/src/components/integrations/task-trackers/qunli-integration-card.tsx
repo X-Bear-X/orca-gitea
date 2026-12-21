@@ -11,7 +11,7 @@ import {
   useProviderRuntimeSessionGeneration
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import {
   IntegrationCardDetails,
@@ -25,13 +25,13 @@ type VerificationResult = { state: 'ok' } | { state: 'error'; error: string }
 
 export function QunliIntegrationCard(): React.JSX.Element {
   const t = useTranslate()
-  const qunliStatus = useAppStore((s) => s.qunliStatus)
-  const qunliStatusChecked = useAppStore((s) => s.qunliStatusChecked)
-  const qunliStatusContextKey = useAppStore((s) => s.qunliStatusContextKey)
+  const qunliStatus = useAppStoreKey('qunliStatus')
+  const qunliStatusChecked = useAppStoreKey('qunliStatusChecked')
+  const qunliStatusContextKey = useAppStoreKey('qunliStatusContextKey')
   const disconnectQunli = appStoreActions.disconnectQunli
   const testQunliConnection = appStoreActions.testQunliConnection
   const checkQunliConnection = appStoreActions.checkQunliConnection
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   const mountedRef = useMountedRef()
   const subordinateRowClass = useIntegrationSubordinateRowClass('flex items-center gap-3')
   const [dialogOpen, setDialogOpen] = useState(false)

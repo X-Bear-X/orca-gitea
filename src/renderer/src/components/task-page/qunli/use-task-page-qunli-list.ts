@@ -7,7 +7,7 @@ import type {
 import { qunliListTasks, qunliMetadata } from '@/runtime/qunli/runtime-qunli-client'
 import { readQunliListPreferences, writeQunliListPreferences } from './qunli-list-preferences'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { sortQunliTasks, type QunliSortColumn, type QunliSortDirection } from './qunli-list-model'
 
 const EMPTY_METADATA: QunliAccountMetadata = {
@@ -54,9 +54,9 @@ export function useTaskPageQunliList(
   enabled: boolean,
   hasLinkedWorkspace: (task: QunliTask) => boolean
 ) {
-  const settings = useAppStore((s) => s.settings)
-  const viewerKey = useAppStore((s) => {
-    const viewer = s.qunliStatus.viewer
+  const settings = useAppStoreKey('settings')
+  const viewerKey = useAppStoreKey('qunliStatus', (status) => {
+    const viewer = status.viewer
     return viewer ? `${viewer.accountId}:${viewer.managerId ?? ''}` : null
   })
   const [metadata, setMetadata] = useState<QunliAccountMetadata>(EMPTY_METADATA)

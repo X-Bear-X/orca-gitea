@@ -42,7 +42,6 @@
 1 src/renderer/src/components/floating-terminal/state/use-floating-terminal-panel-store-state.ts
 1 src/renderer/src/components/floating-terminal/use-floating-terminal-panel-controller.ts
 1 src/renderer/src/components/integrations/source-control/cli-source-control-integration-cards.tsx
-1 src/renderer/src/components/integrations/source-control/gitea-cli-integration-card.tsx # moved from token-source-control-integration-cards.tsx
 1 src/renderer/src/components/integrations/source-control/source-control-preflight-card-status.ts
 1 src/renderer/src/components/integrations/task-trackers/jira-connect-dialog.tsx
 2 src/renderer/src/components/integrations/task-trackers/jira-integration-card.tsx

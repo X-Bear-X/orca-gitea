@@ -3,13 +3,13 @@ import { toast } from 'sonner'
 import { taskProviderErrorMessage } from '@/lib/work-items/task-provider-error-copy'
 import { qunliUpdateTaskStatus } from '@/runtime/qunli/runtime-qunli-client'
 import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { QunliTask } from '../../../../../shared/qunli/qunli-types'
 import type { TaskPageQunliList } from './use-task-page-qunli-list'
 
 /** Moves the card at once and puts it back when Qunli refuses the status. */
 export function useQunliTaskMove(list: TaskPageQunliList) {
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   const { metadata, replaceTask } = list
   return useCallback(
     async (task: QunliTask, statusId: string): Promise<void> => {

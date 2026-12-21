@@ -10,7 +10,7 @@ import {
   useProviderRuntimeSessionGeneration
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { recomputeOn } from '@/lib/recompute-on'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import type { QunliTask } from '../../../../../shared/qunli/qunli-types'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
@@ -34,10 +34,10 @@ export function TaskPageQunliContent({
   model: TaskPageComposerActionsModel
 }): React.JSX.Element {
   const t = useTranslate()
-  const settings = useAppStore((s) => s.settings)
-  const qunliStatus = useAppStore((s) => s.qunliStatus)
-  const qunliStatusChecked = useAppStore((s) => s.qunliStatusChecked)
-  const qunliStatusContextKey = useAppStore((s) => s.qunliStatusContextKey)
+  const settings = useAppStoreKey('settings')
+  const qunliStatus = useAppStoreKey('qunliStatus')
+  const qunliStatusChecked = useAppStoreKey('qunliStatusChecked')
+  const qunliStatusContextKey = useAppStoreKey('qunliStatusContextKey')
   const [connectOpen, setConnectOpen] = useState(false)
   const [selectedRef, setSelectedRef] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState(readViewMode)

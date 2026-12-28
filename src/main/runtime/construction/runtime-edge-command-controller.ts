@@ -8,11 +8,13 @@ import { EmulatorViewers } from '../emulator/emulator-viewers'
 import type { RuntimeBrowserScreencastController } from '../browser/screencast/runtime-browser-screencast-controller'
 import { createRuntimeBrowserCommands } from '../browser/installation/runtime-browser-commands-factory'
 import type { RuntimeJiraCommands } from '../integrations/jira/runtime-jira-commands'
+import type { RuntimeQunliCommands } from '../integrations/qunli/runtime-qunli-commands'
 import type { RpcBinarySender } from '../rpc/transports/rpc-binary-sender'
 import {
   bindLazyAsyncMethods,
   EMULATOR_COMMAND_NAMES,
-  JIRA_ASYNC_COMMAND_NAMES
+  JIRA_ASYNC_COMMAND_NAMES,
+  QUNLI_COMMAND_NAMES
 } from './lazy-edge-command-bindings'
 
 type PublicMethods<T> = Pick<T, keyof T>
@@ -40,6 +42,7 @@ type ViewedEmulatorCommand =
 
 export type RuntimeEdgeCommandSurface = BrowserSurface &
   PublicMethods<RuntimeJiraCommands> &
+  PublicMethods<RuntimeQunliCommands> &
   Omit<PublicMethods<RuntimeEmulatorCommands>, ViewedEmulatorCommand> &
   Pick<EmulatorViewers, ViewedEmulatorCommand>
 
@@ -184,6 +187,7 @@ export class RuntimeEdgeCommandController {
   private emulatorPromise: Promise<RuntimeEmulatorCommands> | null = null
   private readonly emulatorHost: EmulatorHost
   private readonly emulatorViewers: EmulatorViewers
+  private qunliPromise: Promise<RuntimeQunliCommands> | null = null
   private readonly browser: RuntimeBrowserCommands
   private screencasts: RuntimeBrowserScreencastController | null = null
   private screencastsPromise: Promise<RuntimeBrowserScreencastController> | null = null
@@ -212,6 +216,7 @@ export class RuntimeEdgeCommandController {
         this.jiraInstance
           ? this.jiraInstance.jiraCancelGenerateIssueSummary(cancelArgs, owner)
           : { ok: true },
+      ...bindLazyAsyncMethods(() => this.loadQunli(), QUNLI_COMMAND_NAMES),
       ...bindBrowserMethods(this.browser, BROWSER_COMMAND_NAMES),
       ...bindLazyAsyncMethods(() => this.loadEmulator(), EMULATOR_COMMAND_NAMES),
       // Attaches and pane closes are counted per viewer, so one person's close keeps another's stream.
@@ -240,6 +245,16 @@ export class RuntimeEdgeCommandController {
         })
     }
     return this.jiraPromise
+  }
+
+  private loadQunli(): Promise<RuntimeQunliCommands> {
+    this.qunliPromise ??= import('../integrations/qunli/runtime-qunli-commands')
+      .then(({ RuntimeQunliCommands }) => new RuntimeQunliCommands())
+      .catch((error: unknown) => {
+        this.qunliPromise = null
+        throw error
+      })
+    return this.qunliPromise
   }
 
   private loadEmulator(): Promise<RuntimeEmulatorCommands> {

@@ -179,7 +179,7 @@ export function useTaskPageSourceAvailability(
     ? getTaskSourceCacheScope(jiraTaskSourceContext)
     : providerRuntimeContextKey
   const accountBackedTaskSourceHostAvailability = useMemo<TaskSourceHostAvailability[]>(() => {
-    if (taskSource !== 'linear' && taskSource !== 'jira') {
+    if (taskSource !== 'linear' && taskSource !== 'jira' && taskSource !== 'qunli') {
       return []
     }
     const host = hostRegistryById.get(accountBackedTaskSourceHostId)
@@ -193,6 +193,7 @@ export function useTaskPageSourceAvailability(
     unreachableTaskSourceHostKey,
     recheckUnreachableTaskSourceHosts,
     accountBackedTaskSourceHostId,
+    fallbackTaskSourceProjectId,
     linearTaskSourceContext,
     jiraTaskSourceContext,
     jiraTaskSourceScopeKey,

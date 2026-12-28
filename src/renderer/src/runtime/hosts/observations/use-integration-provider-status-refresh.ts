@@ -27,6 +27,9 @@ export function useIntegrationProviderStatusRefresh(
   const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
   const checkLinearConnection = appStoreActions.checkLinearConnection
   const checkJiraConnection = appStoreActions.checkJiraConnection
+  const qunliStatusChecked = useAppStoreKey('qunliStatusChecked')
+  const qunliStatusContextKey = useAppStoreKey('qunliStatusContextKey')
+  const checkQunliConnection = appStoreActions.checkQunliConnection
   const refreshPreflightStatus = appStoreActions.refreshPreflightStatus
   const { expectedPreflightContextKey, storePreflightRuntimeKey } = useAppStore(
     useShallow((s) => {
@@ -50,6 +53,7 @@ export function useIntegrationProviderStatusRefresh(
   const preflightStatusCurrent = preflightStatusContextKey === expectedPreflightContextKey
   const linearStatusCurrent = linearStatusContextKey === providerRuntimeContextKey
   const jiraStatusCurrent = jiraStatusContextKey === providerRuntimeContextKey
+  const qunliStatusCurrent = qunliStatusContextKey === providerRuntimeContextKey
   const pickedIdentity = hostScope?.available
     ? getEnvironmentRuntimeIdentityKey(
         hostScope.target.kind === 'environment' ? hostScope.target.environmentId : null
@@ -81,6 +85,9 @@ export function useIntegrationProviderStatusRefresh(
     if (!skipTaskTrackers && (!jiraStatusCurrent || !jiraStatusChecked)) {
       void checkJiraConnection()
     }
+    if (!qunliStatusCurrent || !qunliStatusChecked) {
+      void checkQunliConnection()
+    }
     if (usesStorePreflight && (!preflightStatusCurrent || !preflightStatusChecked)) {
       void refreshPreflightStatus()
     }
@@ -89,6 +96,7 @@ export function useIntegrationProviderStatusRefresh(
     usesStorePreflight,
     checkJiraConnection,
     checkLinearConnection,
+    checkQunliConnection,
     jiraStatusChecked,
     jiraStatusCurrent,
     jiraStatusContextKey,
@@ -100,6 +108,9 @@ export function useIntegrationProviderStatusRefresh(
     preflightStatusContextKey,
     preflightStatusCurrent,
     providerRuntimeContextKey,
+    qunliStatusChecked,
+    qunliStatusCurrent,
+    qunliStatusContextKey,
     refreshPreflightStatus
   ])
   return usesStorePreflight

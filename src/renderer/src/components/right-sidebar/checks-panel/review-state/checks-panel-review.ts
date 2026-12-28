@@ -22,6 +22,11 @@ export function isDetailedChecksPanelReviewProvider(provider: HostedReviewProvid
   return provider === 'github' || provider === 'gitlab'
 }
 
+/** Gitea reads its Actions jobs and comments too, but has no review mutations in the panel. */
+export function hasChecksPanelReviewDetails(provider: HostedReviewProvider): boolean {
+  return isDetailedChecksPanelReviewProvider(provider) || provider === 'gitea'
+}
+
 export function selectChecksPanelReview({
   hostedReview,
   pr,
@@ -54,4 +59,22 @@ export function selectChecksPanelReview({
     return null
   }
   return pr ? gitHubPRToChecksPanelReview(pr) : null
+}
+
+/** Refresh through the hosted-review card + details path for GitLab and Gitea, never the GitHub PR cache. */
+export function isHostedDetailsRefreshContext({
+  activeReview,
+  linkedGitLabMR,
+  linkedGiteaPR
+}: {
+  activeReview: ChecksPanelReview | null
+  linkedGitLabMR: number | null
+  linkedGiteaPR: number | null
+}): boolean {
+  return (
+    activeReview?.provider === 'gitlab' ||
+    activeReview?.provider === 'gitea' ||
+    linkedGitLabMR !== null ||
+    linkedGiteaPR !== null
+  )
 }

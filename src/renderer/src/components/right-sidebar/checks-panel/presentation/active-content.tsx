@@ -14,7 +14,10 @@ import { ConflictingFilesSection, MergeConflictNotice } from './conflict-summary
 import { ChecksList } from './checks-list'
 import { PRCommentsList } from '../comments/comments-list'
 import { openAnnotationLocation } from '@/components/editor/check-details/actions/check-annotation-open'
-import { isDetailedChecksPanelReviewProvider } from '../review-state/checks-panel-review'
+import {
+  hasChecksPanelReviewDetails,
+  isDetailedChecksPanelReviewProvider
+} from '../review-state/checks-panel-review'
 import { ChecksPanelAgentActionDialog } from './agent-action-dialog'
 import { prCommentImageUploadAddresses } from '../comments/pr-comment-image-upload-addresses'
 import { ChecksPanelReviewHeader } from './review-header'
@@ -140,6 +143,7 @@ export function ChecksPanelActiveContent({
     return null
   }
   const isDetailedReviewProvider = isDetailedChecksPanelReviewProvider(activeReview.provider)
+  const hasReviewDetails = hasChecksPanelReviewDetails(activeReview.provider)
   const reviewShortLabel = activeReview.provider === 'gitlab' ? 'MR' : 'PR'
   // A failed GitLab parent leads even when its partial job list passes; failed jobs keep their Fix.
   const shouldShowReviewTriageStrip =
@@ -229,7 +233,7 @@ export function ChecksPanelActiveContent({
         )}
       </div>
 
-      {isDetailedReviewProvider && shouldShowReviewTriageStrip && sourceControlAiActionsVisible && (
+      {hasReviewDetails && shouldShowReviewTriageStrip && sourceControlAiActionsVisible && (
         <PRTriageStrip
           review={activeConflictReview ?? activeReview}
           reviewKind={reviewShortLabel}
@@ -255,7 +259,7 @@ export function ChecksPanelActiveContent({
           />
         </>
       )}
-      {!isDetailedReviewProvider ? (
+      {!hasReviewDetails ? (
         <SummaryOnlyHostedReviewChecks review={activeReview} />
       ) : (
         <>
@@ -297,7 +301,7 @@ export function ChecksPanelActiveContent({
               sourceControlAiActionsVisible ? handleResolveCommentsWithAI : undefined
             }
             onReply={pr ? handleReplyToComment : undefined}
-            onResolve={pr || activeGitLabReview ? handleResolve : undefined}
+            onResolve={pr || activeGitLabReview?.provider === 'gitlab' ? handleResolve : undefined}
             onEditComment={pr ? handleEditComment : undefined}
             onDeleteComment={pr ? handleDeleteComment : undefined}
             onSetReaction={canTargetPRComments ? handleSetReaction : undefined}

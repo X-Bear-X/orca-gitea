@@ -21,6 +21,8 @@ import {
 import { checksPanelLoadErrorMessage } from '../review-data/checks-panel-forge-owner'
 import { forgeOwnerHostIdForWorkspace } from '@/runtime/source-control/forge/forge-credential-target'
 import { isWslDistroNotRunningRefusal } from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-distro-not-running-refusal'
+import { fetchGiteaPRDetailsForChecks } from '../gitea-review-client'
+import { giteaCommentsSignature, giteaJobsToPRChecks } from '#shared/gitea-review-details'
 import { translate } from '@/i18n/i18n'
 import { runWithFinally } from '@/lib/run-with-finally'
 import type { GitLabProjectRef } from '../../../../../../shared/gitlab/gitlab-types'
@@ -48,7 +50,7 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
     repo?.connectionId,
     workspace.activeWorktree?.hostId,
     branch,
-    activeGitLabReview ? 'gitlab' : 'github',
+    activeGitLabReview?.provider ?? 'github',
     activeGitLabReview?.number ?? prNumber,
     activeGitLabReview?.headSha ?? pr?.headSha,
     activeGitLabReview?.gitlabProject?.host,
@@ -198,10 +200,11 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
       if (!repo || !targetMRNumber) {
         return
       }
+      const provider = activeGitLabReview?.provider ?? 'gitlab'
       const requestKey = checksPanelHostedReviewAsyncResultKey(
         hostedReviewCacheKey,
         branch,
-        'gitlab',
+        provider,
         targetMRNumber,
         targetProjectRef,
         targetHeadSha
@@ -237,6 +240,27 @@ export function useChecksPanelPolling(groups: ChecksPanelPollingGroups) {
       await runWithFinally(
         async () => {
           try {
+            if (provider === 'gitea') {
+              const giteaDetails = await fetchGiteaPRDetailsForChecks({
+                repoPath: repo.path,
+                repoId: repo.id,
+                repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
+                prNumber: targetMRNumber
+              })
+              if (isRequestCurrent?.() === false || !isCurrentAsyncResult(requestKey)) {
+                return
+              }
+              const giteaChecks = giteaJobsToPRChecks(giteaDetails.jobs)
+              setChecks(giteaChecks)
+              setComments(giteaDetails.comments)
+              const giteaSignature = `${policyRef.current.accept(giteaChecks)}|${giteaCommentsSignature(giteaDetails.comments)}`
+              pollIntervalRef.current = nextChecksPollBackoffMs(
+                pollIntervalRef.current,
+                giteaSignature === prevChecksRef.current ? 'unchanged' : 'changed'
+              )
+              prevChecksRef.current = giteaSignature
+              return
+            }
             const readArgs = {
               repoPath: repo.path,
               repoId: repo.id,

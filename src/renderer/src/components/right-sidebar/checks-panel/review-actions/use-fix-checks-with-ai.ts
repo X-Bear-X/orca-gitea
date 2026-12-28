@@ -10,6 +10,7 @@ import {
   hasGitHubCheckHandle
 } from '../../../../../../shared/source-control/checks/pr-checks-fix-prompt'
 import { loadGitLabJobLogDetails } from '@/runtime/repository-gitlab/gitlab-job-trace-client'
+import { loadGiteaJobLogDetails } from '@/runtime/repository-gitea/gitea-job-log-client'
 import { startFixChecksAgent } from '@/lib/source-control/checks/fix-checks-agent-launch'
 import { resolveWorktreeBranchLabel } from '@/lib/workspace/display/worktree-default-display-name'
 import { getResolvedExecutionHostIdForWorktree } from '@/lib/workspace/ownership/resolved-worktree-execution-host'
@@ -73,6 +74,18 @@ export function useFixChecksWithAI({
         const checkRunDetailsByCheckKey = await collectFixChecksPromptDetails(
           fixChecks,
           async (check) => {
+            if (check.giteaJobId) {
+              try {
+                return await loadGiteaJobLogDetails({
+                  repoPath: repo.path,
+                  repoId: repo.id,
+                  repoOwnerExecutionHostId: forgeOwnerHostIdForWorkspace(repo, activeWorktree),
+                  check
+                })
+              } catch {
+                return null
+              }
+            }
             const isGitLabJob = Boolean(check.gitlabJobId)
             if (
               !isGitLabJob &&

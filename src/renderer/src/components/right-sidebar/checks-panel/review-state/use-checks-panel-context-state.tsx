@@ -7,11 +7,12 @@ import { getGitHubPRCacheKey } from '../../../../../../shared/github/cache/githu
 import { getHostedReviewCacheKey } from '@/store/slices/hosted-review/hosted-review-cache-identity'
 import { isStaleMergedGitHubReviewForHead } from '@/store/slices/hosted-review/hosted-review-cache-state'
 import { selectReviewCacheEntry } from '../../source-control/review/review-cache-entry-selection'
-import { selectChecksPanelReview } from './checks-panel-review'
+import { isHostedDetailsRefreshContext, selectChecksPanelReview } from './checks-panel-review'
 import type { HostedReviewInfo as ChecksPanelReview } from '../../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import { useHostedReviewActionState } from '../../hosted-review/provider-actions/use-hosted-review-action-state'
 import { isGitLabChecksPanelReview } from '../review-data/gitlab-review-client'
 import { clearPendingPRCommentAiAck } from '../comments/pr-comments-ai-launch-ack'
+import { isGiteaChecksPanelReview } from '../gitea-review-client'
 import {
   buildGitHubPRRefreshStateClearToken,
   getGitHubPRRefreshStateExpiryAt
@@ -207,8 +208,15 @@ export function useChecksPanelContextState({
   const worktreeActionKey = `${ownerCopyHostId ?? ''}::${activeWorktreeId ?? ''}`
   const reviewActionKey = `${worktreeActionKey}::${activeReview?.provider ?? ''}::${activeReview?.number ?? ''}`
   const hostedReviewActionState = useHostedReviewActionState(reviewActionKey)
-  const activeGitLabReview = isGitLabChecksPanelReview(activeReview) ? activeReview : null
-  const isGitLabReviewContext = Boolean(activeGitLabReview || linkedGitLabMR !== null)
+  const activeGitLabReview =
+    isGitLabChecksPanelReview(activeReview) || isGiteaChecksPanelReview(activeReview)
+      ? activeReview
+      : null
+  const isGitLabReviewContext = isHostedDetailsRefreshContext({
+    activeReview,
+    linkedGitLabMR,
+    linkedGiteaPR
+  })
   const activeConflictReview = activeReview?.mergeable === 'CONFLICTING' ? activeReview : null
   const prRefreshState = useAppStore((s) =>
     prCacheKey

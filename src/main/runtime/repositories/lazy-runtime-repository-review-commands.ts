@@ -4,6 +4,7 @@ import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/w
 import type { SetupHooksCreateSource } from '../../../shared/worktree/setup-hooks-create-source'
 import type { RuntimeRepoSelector } from '../workspaces/catalog/runtime-repo-selector'
 import type { RuntimeHostedReviewCommands } from '../integrations/reviews/runtime-hosted-review-commands'
+import type { GiteaReviewReads } from '../integrations/reviews/runtime-gitea-review-reads'
 import type { RuntimeGitHubRepositoryQueryCommands } from '../integrations/github/runtime-github-repository-query-commands'
 import type { RuntimeRepositoryHooksCommands } from './runtime-repository-hooks-commands'
 import type { RuntimeRepositoryIssueCommand } from './runtime-repository-issue-command'
@@ -17,6 +18,7 @@ export type HostedReviewCommandName =
   | 'getHostedReviewCreationEligibility'
   | 'createHostedReview'
   | 'createStackedHostedReview'
+  | keyof GiteaReviewReads
 
 export type GitHubRepositoryQueryCommandName =
   | 'listRepoWorkItems'
@@ -33,7 +35,11 @@ export type GitHubRepositoryQueryCommandName =
   | 'listGitHubBindableAccounts'
   | 'validateGitHubAccountBinding'
 
-export type RuntimeHostedReviewSurface = Pick<RuntimeHostedReviewCommands, HostedReviewCommandName>
+export type RuntimeHostedReviewSurface = Pick<
+  RuntimeHostedReviewCommands,
+  Exclude<HostedReviewCommandName, keyof GiteaReviewReads>
+> &
+  GiteaReviewReads
 export type RuntimeGitHubRepositoryQuerySurface = Pick<
   RuntimeGitHubRepositoryQueryCommands,
   GitHubRepositoryQueryCommandName
@@ -90,6 +96,24 @@ export class LazyRuntimeHostedReviewCommands implements RuntimeHostedReviewSurfa
   createStackedHostedReview: RuntimeHostedReviewSurface['createStackedHostedReview'] = async (
     ...args
   ) => (await this.load()).createStackedHostedReview(...args)
+
+  private giteaReads: Promise<GiteaReviewReads> | null = null
+
+  private loadGitea(): Promise<GiteaReviewReads> {
+    return (this.giteaReads ??= import('../integrations/reviews/runtime-gitea-review-reads')
+      .then(({ createGiteaReviewReads }) => createGiteaReviewReads(this.deps))
+      .catch((error: unknown) => {
+        this.giteaReads = null
+        throw error
+      }))
+  }
+
+  getGiteaPullRequestDetails: RuntimeHostedReviewSurface['getGiteaPullRequestDetails'] = async (
+    ...args
+  ) => (await this.loadGitea()).getGiteaPullRequestDetails(...args)
+
+  getGiteaJobLog: RuntimeHostedReviewSurface['getGiteaJobLog'] = async (...args) =>
+    (await this.loadGitea()).getGiteaJobLog(...args)
 }
 
 export class LazyRuntimeGitHubRepositoryQueryCommands implements RuntimeGitHubRepositoryQuerySurface {

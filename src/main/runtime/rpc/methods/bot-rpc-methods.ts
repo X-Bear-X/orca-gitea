@@ -1,6 +1,7 @@
 import { BOT_IMESSAGE_SETUP } from './bots/connectors/bots-imessage'
 import { BOT_GROUP_METHODS } from './bots/groups/bot-groups'
 import { BOT_METHODS } from './bots'
+import { BOT_CHATS_PRUNE_METHOD } from './bots/chats/chats-prune'
 import { BOT_TAKE_OVER_METHOD } from './bots/work/take-over'
 import { BOT_RUN_SEND_AGAIN_METHOD } from './bots/work/run-send-again'
 import { BOT_ACCESS_METHODS } from './bots/access/bots-access'
@@ -46,6 +47,7 @@ import { WEBHOOK_METHODS } from './webhooks'
 export const BOT_RPC_METHODS = [
   ...BOT_METHODS,
   BOT_TAKE_OVER_METHOD,
+  BOT_CHATS_PRUNE_METHOD,
   BOT_RUN_SEND_AGAIN_METHOD,
   ...BOT_GROUP_METHODS,
   ...BOT_ACCESS_METHODS,

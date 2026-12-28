@@ -706,6 +706,7 @@
 2 src/main/native-chat/agent-session-wire/operations/structured-agent-session-command-receipt.ts
 3 src/main/native-chat/chat-deletion/orca-chat-delete.ts
 1 src/main/native-chat/conversation-adoption/codex-adoption-preparation.ts
+7 src/main/native-chat/chat-deletion/automation-chat-prune/automation-chat-prune.ts # user-run `orca bot chats prune` maintenance: bounded reads of one bot's chats, never on a timer or startup
 1 src/main/native-chat/conversation-adoption/structured-agent-cli-conversations.ts
 3 src/main/native-chat/conversation-files/native-chat-media-path.ts
 2 src/main/native-chat/session-file-resolver.ts
@@ -1332,6 +1333,7 @@
 3 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/bots/access/write-turn.ts
 2 src/main/runtime/rpc/methods/bots/chats/chat-tree.ts
+2 src/main/runtime/rpc/methods/bots/chats/chats-prune.ts # user-run `orca bot chats prune` maintenance: bounded reads of one bot's chats, never on a timer or startup
 1 src/main/runtime/rpc/methods/bots/items/items-add.ts
 1 src/main/runtime/rpc/methods/bots/items/owner-methods.ts
 3 src/main/runtime/rpc/methods/bots/items/write-methods.ts
